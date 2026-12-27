@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sand box chimique</title>
+<meta name="claude:search" content="Bac à sable en pixels (falling sand) avec éléments chimiques, gravité réglable, température, changements d’état, électricité, plantes et carnet de découvertes. On peint la matière à la souris ou au doigt, on chauffe, on refroidit et on observe.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f1eee6;--panel:#fffdf8;--ink:#1d1f24;--mute:#6b6f7a;--line:#d8d3c6;--acc:#b4541f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121317;--panel:#1b1d23;--ink:#ecebe6;--mute:#9a9ea9;--line:#31343d;--acc:#f08a4b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
+#home{position:fixed;inset:0;z-index:10;overflow:auto;background:#0b0c10c4;display:flex;padding:14px}
+#home[hidden]{display:none}
+#home .box{margin:auto;width:min(560px,100%);background:var(--panel);border:2px solid var(--acc);padding:18px;text-align:center}
+#logo{width:min(330px,100%);image-rendering:pixelated}.sub{margin:8px 0 14px;color:var(--mute)}.tip{margin:14px 0 0;font-size:12px;color:var(--mute)}
+#home button{justify-content:center;width:100%;margin:4px 0;padding:9px}#home button[hidden]{display:none}
+#play{background:var(--acc);border-color:var(--acc);color:var(--panel);font-weight:600;font-size:16px}
+#home h2{margin:14px 0 6px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+#home #cards button{justify-content:flex-start;margin:0;gap:10px;text-align:left}#cards canvas{width:32px;height:32px;flex:none;image-rendering:pixelated;background:#14151b}
+#cards small{display:block;color:var(--mute);font-size:11px}
+[hidden]{display:none!important}
+#home button.mode{display:block;padding:14px;margin:8px 0;text-align:center}.mode b{display:block;font-size:17px}.mode small{color:var(--mute)}
+.about{text-align:left}.about p{margin:8px 0}.about ol{margin:4px 0;padding-left:22px}
+#obj{display:flex;align-items:center;gap:6px;border:2px solid var(--acc);background:var(--panel);padding:6px 8px}#obj[hidden]{display:none}
+#obj>div{flex:1;min-width:0}#otitle{display:block}#ohint{color:var(--mute);font-size:12px}#obj button{flex:none}
+#ofloat{position:relative;height:0;margin-top:-6px;z-index:3}
+#osteps{position:absolute;top:8px;left:8px;right:8px;background:var(--panel);border:2px solid var(--acc);padding:10px;max-height:50vh;overflow:auto}
+#osteps ol{margin:0 0 8px;padding-left:20px}#osteps .mats{display:flex;flex-wrap:wrap;gap:6px}#osteps .mats button canvas{width:28px;height:28px;image-rendering:pixelated;background:#14151b}
+#disc li[data-k]{cursor:pointer}#disc li.now{color:var(--acc);font-weight:600}
+#app{display:flex;gap:6px;padding:6px;height:100vh;height:100dvh}
+#stage{position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+#wrap{flex:1;min-height:0;background:#0b0c10;border:2px solid var(--line);position:relative;overflow:auto}
+#c{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+#hud{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mute);min-height:20px}
+#side{width:250px;overflow:auto;background:var(--panel);border:2px solid var(--line);padding:10px}
+h2{font-size:11px;margin:10px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+button,select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);padding:5px 6px;cursor:pointer}
+button{display:flex;align-items:center;gap:6px;text-align:left}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+button i{width:11px;height:11px;flex:none}
+label{display:block;margin:6px 0}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select{width:100%}
+#info{font-size:12px;margin-top:8px;border:2px solid var(--line);padding:8px}
+#info b{display:flex;align-items:center;gap:6px;font-size:14px}#info i{width:11px;height:11px}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:6px 0}#info dt,#info small{color:var(--mute)}#info dd{margin:0}#info p{margin:4px 0}
+#app.full #side{display:none}
+#bgs{margin:6px 0}#bgs>div{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#bgs button,#bgs input{width:30px;height:30px;padding:0;border:2px solid var(--line);cursor:pointer}#bgs button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#tabs{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 8px;padding-top:8px;border-top:2px solid var(--line)}
+#tabs button{flex:1 1 auto;justify-content:center;padding:5px 4px}#tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+details{margin:4px 0}
+summary{cursor:pointer;font-weight:600;padding:7px 8px;border:2px solid var(--line);background:var(--bg);list-style:none}
+summary::-webkit-details-marker{display:none}summary::before{content:'▶';display:inline-block;width:1.6em;color:var(--acc)}
+details[open]>summary::before{content:'▼'}details>.grid{margin:4px 0 8px;grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+button.ic{justify-content:center;padding:4px;background:#14151b;min-height:50px}.ic canvas{display:block;width:40px;height:40px;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
+button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}#sel{margin:0 0 6px;color:var(--mute)}#sel b{color:var(--ink)}
+#disc{list-style:none;padding:0;margin:0;font-size:12px}#disc li{margin:3px 0;color:var(--mute)}#disc li.ok{color:var(--ink);font-weight:600}
+#toast{position:absolute;top:66px;z-index:4;left:50%;transform:translateX(-50%);background:var(--panel);border:2px solid var(--acc);padding:6px 12px;pointer-events:none;white-space:nowrap}#toast:empty{display:none}
+#count{min-width:24ch}#fps{min-width:13ch}#probe{order:9;flex-basis:100%;height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hand{margin-left:auto}#hand,#menu{padding:0 8px}
+@media (max-width:760px){#app{flex-direction:column;height:auto;min-height:100dvh}#stage{height:82vh;height:82dvh;flex:none}#side{width:100%}#app.full #stage{height:calc(100dvh - 12px)}}
+#dock,#close{display:none}
+@media (max-width:760px){
+#app{height:100vh;height:100dvh;min-height:0;gap:4px}#stage,#app.full #stage{flex:1;height:auto}
+#dock{display:flex;flex-direction:column;gap:4px;flex:none;min-width:0;padding-bottom:env(safe-area-inset-bottom)}
+#mstrip{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:48px;gap:3px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+#dock #tools{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+#toolrow{display:flex;gap:4px;min-width:0}#toolrow #tools{flex:1;min-width:0}#dock #tools button{flex:none;padding:8px 10px}
+#opts{flex:none;border-color:var(--acc)}
+#mstrip button{flex-direction:column;justify-content:flex-start;gap:1px;padding:3px 1px;min-width:0;background:#14151b}
+#mstrip canvas{width:24px;height:24px;image-rendering:pixelated}
+#mstrip small{display:block;width:100%;height:2.3em;line-height:1.15;overflow:hidden;text-align:center;font-size:8px;color:#d6d8de}
+#count,#fps,#menu{display:none}#hud{gap:4px 8px;flex-wrap:nowrap}#probe{order:-1;flex:1 1 0;min-width:0;align-self:center}
+#side{display:none;position:fixed;left:0;right:0;bottom:0;width:auto;max-height:72vh;max-height:72dvh;z-index:5;border-color:var(--acc)}
+#app.sheet #side{display:block}
+#close{display:flex;width:100%;justify-content:center;margin-bottom:8px;position:sticky;top:0;border-color:var(--acc)}
+}
+</style>
+</head>
+<body>
+<div id="home" role="dialog" aria-modal="true" aria-label="Accueil">
+ <div class="box">
+  <canvas id="logo" width="33" height="7" aria-label="Sand box"></canvas>
+  <p class="sub">Un bac à sable de chimie et de physique, pixel par pixel.</p>
+  <section id="v-main">
+   <button id="m-sand" class="mode"><b>Bac à sable</b><small>Jouez librement : toutes les matières, des scènes toutes prêtes.</small></button>
+   <button id="m-obj" class="mode"><b>Découvertes <span id="mn"></span></b><small>Des objectifs à réussir un par un, avec une aide.</small></button>
+   <button id="m-about">À propos : comment jouer ?</button>
+  </section>
+  <section id="v-sand" hidden>
+   <button id="play">▶ Nouveau monde vide</button>
+   <button id="resume" hidden>Reprendre ma sauvegarde</button>
+   <h2>Ou partir d’une expérience</h2>
+   <div id="cards"></div>
+   <button class="ret">← Retour</button>
+  </section>
+  <section id="v-about" hidden>
+   <div class="about">
+    <p><b>Le principe.</b> Chaque carré à l’écran est un petit morceau de matière. Il tombe, coule, chauffe, fond, brûle ou réagit avec ses voisins, en s’inspirant de phénomènes réels (simplifiés).</p>
+    <p><b>Jouer en 3 gestes.</b></p>
+    <ol><li>Dans <b>Matières</b>, ouvrez une catégorie et touchez une icône.</li><li>Dessinez dans le cadre noir avec le doigt ou la souris.</li><li>Observez, puis mélangez, chauffez ou refroidissez.</li></ol>
+    <p><b>Les outils.</b> Poser ajoute la matière, Gomme efface, Chauffer et Refroidir changent la température, Inspecter affiche la fiche d’un pixel, Annuler revient en arrière.</p>
+    <p><b>Un but ?</b> Choisissez le mode Découvertes : le jeu vous propose un objectif à la fois.</p>
+   </div>
+   <button class="ret">← Retour</button>
+  </section>
+ </div>
+</div>
+<div id="app">
+ <div id="stage">
+  <div id="obj" hidden><div><b id="otitle"></b><span id="ohint"></span></div><button id="ohelp" aria-expanded="false">Aide</button><button id="oskip">Passer</button></div>
+  <div id="ofloat"><div id="osteps" hidden></div></div>
+  <div id="wrap"><canvas id="c" aria-label="Zone de jeu"></canvas></div>
+  <div id="toast" role="status"></div>
+  <div id="hud"><span id="count"></span><span id="fps"></span><span id="probe"></span><button id="hand" data-tool="pan">Déplacer</button><button id="menu">Agrandir</button><button id="back">Accueil</button></div>
+ </div>
+ <div id="dock"><div id="toolrow"><button id="opts" aria-expanded="false">☰ Menu</button></div><div id="mstrip" aria-label="Matières"></div></div>
+ <div id="side">
+  <button id="close">✕ Fermer</button>
+  <div class="grid" id="tools">
+   <button data-tool="paint">Poser</button><button data-tool="erase">Gomme</button>
+   <button data-tool="heat">Chauffer</button><button data-tool="cool">Refroidir</button><button data-tool="look">Inspecter</button><button id="undo">Annuler</button><button id="pause">Pause</button><button id="clear">Vider</button>
+  </div>
+  <label>Pinceau : <b id="bv"></b><input id="brush" type="range" min="1" max="8" value="2"></label>
+  <nav id="tabs" role="tablist">
+   <button role="tab" data-tab="mat">Matières</button><button role="tab" data-tab="par">Paramètres</button><button role="tab" data-tab="dec">Découvertes <span id="dn"></span></button>
+  </nav>
+  <section id="tab-mat"><div id="sel"></div><div id="els"></div>
+  <div id="info"></div>
+  </section>
+  <section id="tab-par" hidden>
+  <label>Gravité
+   <select id="grav"><option value="0">Apesanteur (0 m/s²)</option><option value="1.62">Lune (1,6)</option><option value="3.71">Mars (3,7)</option><option value="9.81" selected>Terre (9,8)</option><option value="24.79">Jupiter (24,8)</option></select></label>
+  <label>Taille du cadre de jeu : <b id="zv"></b><input id="zone" type="range" min="100" max="300" step="25" value="100"></label>
+  <label>Taille d'une entité : <b id="pv"></b><input id="px" type="range" min="2" max="12" value="4"></label>
+  <label><input id="auto" type="checkbox" checked> Anti-lag automatique</label>
+  <div id="bgs">Couleur du fond<div></div></div>
+  <label><input id="therm" type="checkbox"> Vue thermique</label>
+  <label><input id="solids" type="checkbox"> Physique réaliste (les solides tombent et flottent)</label>
+  <div class="grid">
+   <button id="step">Un pas</button>
+   <button id="save">Sauvegarder</button><button id="load">Charger</button>
+  </div>
+  <label id="scenes">Scène <select id="scene"><option value="">Choisir…</option><option value="demo">Démo</option><option value="circuit">Circuit et électrolyse</option><option value="usine">Usine (machines)</option><option value="reacteur">Réacteur nucléaire</option><option value="isolation">Isolation thermique</option><option value="jardin">Jardin</option><option value="fonderie">Fonderie</option></select></label>
+  </section>
+  <section id="tab-dec" hidden><ul id="disc"></ul><button id="oreset">Recommencer à zéro</button></section>
+ </div>
+</div>
+
+<script id="sim">
+// Simulation pure (sans DOM). Types : S solide fixe, P poudre, L liquide, G gaz
+const E=[], ID={};
+function def(key,name,color,type,dens,k,o={}){ID[key]=E.length;E.push({key,name,color,type,dens,k,...o});}
+def('vide','Air','#0b0c10','G',1.2,.04);
+def('sable','Sable','#d9b25f','P',1600,.1,{});
+def('eau','Eau','#3b7dd8','L',1000,.35,{});
+def('glace','Glace','#aee0f5','S',917,.4,{t:-20});
+def('huile','Huile','#8a6a1f','L',850,.1,{});
+def('bois','Bois','#7a4a26','S',600,.05,{});
+def('pierre','Pierre','#70737c','S',2900,.15,{});
+def('lave','Lave','#ff5a14','L',2700,.2,{t:1200});
+def('feu','Feu','#ffb020','G',.3,.3,{t:950});
+def('fer','Fer','#a8b0bc','S',7870,.5,{cond:.6});
+def('rouille','Rouille','#a4481c','P',5200,.2,{});
+def('alu','Aluminium','#d5d9e0','P',2700,.5,{cond:.4,melt:[660,'aluliq']});
+def('sodium','Sodium','#c9c6e8','P',970,.4,{});
+def('sel','Sel','#f4f1ee','P',2160,.2,{melt:[801,'selfondu']});
+def('acide','Acide HCl','#a6e22e','L',1180,.3,{});
+def('calcaire','Calcaire','#cfc5a5','P',2700,.15,{});
+def('chaux','Chaux vive','#f7e9c8','P',3300,.15,{});
+def('azote','Azote liq.','#d6f3ff','L',808,.3,{t:-196});
+def('h2','Hydrogène','#f29ad0','G',.09,.2,{});
+def('co2','CO₂','#5d6670','G',1.98,.05,{});
+// Produits (non proposés dans la palette)
+def('soude','Soude','#8d8be0','L',1100,.3,{cond:.3});
+def('cuivre','Cuivre','#c8713d','S',8960,.6,{cond:.15,melt:[1085,'cuivreliq']});
+def('or','Or','#f2c530','S',19300,.6,{cond:.2,melt:[1064,'orliq']});
+def('plomb','Plomb','#6d7590','S',11340,.3,{cond:1,melt:[327,'plombliq']});
+def('etain','Étain','#bfc8c4','S',7300,.4,{cond:.8,melt:[232,'etainliq']});
+def('mercure','Mercure','#d3d8e2','L',13534,.4,{cond:2,freeze:[-39,'mercuresol']});
+def('pile','Pile','#d33f49','S',3000,.1,{});
+def('ampoule','Ampoule','#57534a','S',2500,.1,{});
+def('terre','Terre','#6b4f35','P',1300,.1,{});
+def('graine','Graine','#b7c24a','P',1100,.08,{});
+def('plante','Plante','#3f9b45','S',700,.08,{hidden:1});
+def('cuivreliq','Cuivre fondu','#ffb070','L',8000,.5,{t:1200,cond:.3,freeze:[1075,'cuivre'],hidden:1});
+def('orliq','Or fondu','#ffe27a','L',17300,.5,{t:1180,cond:.3,freeze:[1055,'or'],hidden:1});
+def('plombliq','Plomb fondu','#9aa2c4','L',10700,.3,{t:400,cond:1.2,freeze:[320,'plomb'],hidden:1});
+def('etainliq','Étain fondu','#dde8e4','L',6990,.4,{t:300,cond:1,freeze:[226,'etain'],hidden:1});
+def('aluliq','Alu fondu','#e8e0da','L',2380,.5,{t:750,cond:.3,freeze:[652,'alu'],hidden:1});
+def('selfondu','Sel fondu','#ffe6c4','L',1550,.3,{t:900,cond:.6,freeze:[795,'sel'],hidden:1});
+def('mercuresol','Mercure solide','#aab2c0','S',14200,.4,{t:-60,cond:1,melt:[-38,'mercure'],hidden:1});
+def('aerogel','Aérogel','#bcd6f2','S',100,.02,{});
+def('poudre','Poudre à canon','#46434f','P',1000,.1,{});
+def('explosif','Explosif','#e0457b','S',1600,.1,{});
+def('uranium','Uranium','#5fae5a','S',19050,.1,{});
+def('plutonium','Plutonium','#9a7bd0','S',19800,.1,{});
+def('graphite','Graphite','#3c3f46','S',2200,.1,{});
+def('bore','Bore (contrôle)','#8a5a44','S',2340,.1,{});
+def('srcn','Source neutrons','#e8f6ff','S',3000,.1,{});
+def('srcp','Source protons','#ff8a8a','S',3000,.1,{});
+def('srcg','Source photons','#d8ff6a','S',3000,.1,{});
+def('dechets','Déchets de fission','#8f8a3c','S',10000,.1,{hidden:1});
+def('uraniumliq','Uranium fondu','#b8ff9a','L',17300,.1,{t:1300,hidden:1});
+def('puliq','Plutonium fondu','#d9baff','L',16600,.1,{t:800,hidden:1});
+def('convd','Convoyeur →','#5b6472','S',4000,.1,{});
+def('convg','Convoyeur ←','#665b72','S',4000,.1,{});
+def('pistonh','Piston ↑','#b98b3e','S',4000,.1,{});
+def('pistond','Piston →','#a97d38','S',4000,.1,{});
+def('pistong','Piston ←','#9a7032','S',4000,.1,{});
+def('ventih','Ventilateur ↑','#4f8f8a','S',4000,.1,{});
+def('ventid','Ventilateur →','#47827d','S',4000,.1,{});
+def('ventig','Ventilateur ←','#3f7570','S',4000,.1,{});
+def('pompe','Pompe','#2d5f9e','S',4000,.1,{});
+def('robinet','Robinet','#c04fa0','S',4000,.1,{});
+def('trou','Évacuation','#24182e','S',4000,.1,{});
+def('chaud','Plaque chauffante','#c25a3c','S',4000,.1,{});
+def('froid','Plaque froide','#7fb6d9','S',4000,.1,{});
+def('tige','Tige de piston','#d9d2c0','S',4000,.1,{hidden:1});
+def('roche','Roche volcanique','#5d5a60','S',2900,.15,{melt:[1200,'lave',60],hidden:1});
+def('o2','Oxygène','#8ecbff','G',1.1,.05,{hidden:1});
+def('vapeur','Vapeur','#9fb3c8','G',.6,.1,{t:110,hidden:1});
+def('fumee','Fumée','#4a4a50','G',.9,.05,{t:200,hidden:1});
+def('saumure','Eau salée','#3f9ab0','L',1200,.35,{cond:1.2,hidden:1});
+def('silice','Verre fondu','#ffc66b','L',2400,.15,{t:1800,hidden:1});
+def('verre','Verre','#8fc7bd','S',2500,.1,{hidden:1});
+def('ferliq','Fer fondu','#ffd9a0','L',7000,.45,{t:1700,cond:.5,hidden:1});
+def('cendre','Cendre','#8b8782','P',700,.05,{hidden:1});
+def('alumine','Alumine','#e9e4ee','P',3950,.2,{hidden:1});
+def('eteinte','Chaux éteinte','#e8e4d8','P',2200,.15,{hidden:1});
+
+const TH='vide .026 .05,sable .3 1.3,eau .6 4.18,glace 2.2 1.9,huile .15 1.7,bois .15 1,pierre 2 2.4,lave 1.5 2.8,feu .1 .05,fer 80 3.5,rouille .6 3.4,alu 205 2.4,sodium 140 1.2,sel 6 1.8,acide .5 3.5,calcaire 1.3 2.3,chaux .8 2.5,azote .14 1.6,h2 .18 .05,co2 .017 .05,soude .65 3.9,cuivre 400 3.45,or 315 2.5,plomb 35 1.45,etain 67 1.65,mercure 8.3 1.9,pile 1 2,ampoule 1 2,terre .8 1.6,graine .2 1.2,plante .4 2.5,cuivreliq 160 3.9,orliq 105 2.6,plombliq 16 1.5,etainliq 30 1.7,aluliq 95 2.6,selfondu .5 2.2,mercuresol 14 1.9,aerogel .015 .2,roche 2 2.4,convd 2 2,convg 2 2,pistonh 2 2,pistond 2 2,pistong 2 2,ventih 2 2,ventid 2 2,ventig 2 2,pompe 2 2,robinet 2 2,trou 2 2,chaud 2 2,froid 2 2,tige 20 3,uranium 27 2.2,plutonium 6 2.7,graphite 120 1.6,bore 27 2.4,srcn 1 2,srcp 1 2,srcg 1 2,dechets 3 3,uraniumliq 10 3,puliq 5 3,poudre .2 1.2,explosif .3 1.6,o2 .026 .05,vapeur .025 .05,fumee .03 .05,saumure .6 4,soude .65 3.9,silice 1.5 2.5,verre 1 2.1,ferliq 35 5.7,cendre .1 .6,alumine 30 3.4,eteinte .7 2.5';
+for(const row of TH.split(',')){const [key,l,c]=row.split(' ');E[ID[key]].lam=+l;E[ID[key]].C=+c;}
+// chaleur latente, exprimée en « degrés équivalents » (réduite pour le temps de jeu)
+const LAT={alu:130,cuivre:160,or:95,plomb:50,etain:78,sel:175,mercure:20,fer:165};
+for(const [solid,liq,b,l] of [['uranium','uraniumliq',1132,40],['plutonium','puliq',640,15]]){E[ID[solid]].melt=[b,liq,l];E[ID[liq]].freeze=[b,solid,l];}
+for(const [a,b] of [['cuivre',1085],['or',1064],['plomb',327],['etain',232],['alu',660],['sel',801],['mercure',-39]]){
+  const solid=a==='mercure'?'mercuresol':a,liq=a==='mercure'?'mercure':a==='sel'?'selfondu':a+'liq';
+  E[ID[solid]].melt=[b,liq,LAT[a]];E[ID[liq]].freeze=[b,solid,LAT[a]];
+}
+// Vrai tant qu'il reste de la chaleur latente à fournir : la température reste bloquée au palier
+function phase(i,Tm,lat,up){
+  const s=up?1:-1,C=E[G.t[i]].C,d=(G.T[i]-Tm)*s;
+  if(d>0){
+    G.L[i]+=s*d*C;G.T[i]=Tm;
+    if(G.L[i]*s>=lat*C){G.L[i]=0;return true;}
+  }else if(G.L[i]*s>0){
+    const back=Math.min(G.L[i]*s,-d*C);G.L[i]-=s*back;G.T[i]+=s*back/C;
+  }
+  return false;
+}
+const G={solids:false,holding:false,parts:[],sparks:[],L:null,w:0,h:0,t:null,T:null,v:null,life:null,m:null,frame:0,g:9.81,c:null,found:{},news:[]};
+function find(k){if(!G.found[k]){G.found[k]=1;G.news.push(k);}}
+function resize(w,h,sc=1){ // sc = ancienne taille d'entité / nouvelle ; ancré en bas au centre
+  const o={...G};
+  G.w=w;G.h=h;const n=w*h;
+  G.t=new Uint8Array(n);G.T=new Float32Array(n).fill(20);G.v=new Float32Array(n);G.life=new Uint16Array(n);G.m=new Uint32Array(n);G.c=new Uint8Array(n);G.L=new Float32Array(n);G.b=new Int32Array(n);
+  if(!o.t){G.sparks=[];G.parts=[];return;}
+  for(const p of [...G.sparks,...G.parts]){p.x=(p.x-o.w/2)*sc+w/2;p.y=h-(o.h-p.y)*sc;}
+  const inside=p=>p.x>=0&&p.x<w&&p.y>=0&&p.y<h;G.sparks=G.sparks.filter(inside);G.parts=G.parts.filter(inside);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const sx=Math.floor((x+.5-w/2)/sc+o.w/2),sy=o.h-1-Math.floor((h-1-y)/sc);
+    if(sx<0||sx>=o.w||sy<0)continue;
+    const s=sx+sy*o.w,d=x+y*w;
+    G.t[d]=o.t[s];G.T[d]=o.T[s];G.life[d]=o.life[s];G.v[d]=o.v[s];G.c[d]=o.c[s];G.L[d]=o.L[s];
+  }
+}
+function set(i,key,temp){
+  const e=E[ID[key]];G.t[i]=ID[key];G.v[i]=0;G.c[i]=0;G.L[i]=0;G.b[i]=0;G.m[i]=G.frame;
+  if(temp!==undefined)G.T[i]=temp;else if(e.t!==undefined)G.T[i]=e.t;
+  G.life[i]=key==='feu'?15+Math.random()*30:key==='fumee'?80+Math.random()*150:0;
+}
+function swap(a,b){
+  for(const A of [G.t,G.T,G.v,G.life,G.c,G.L,G.b]){const x=A[a];A[a]=A[b];A[b]=x;}
+  G.m[a]=G.m[b]=G.frame;
+}
+const around=i=>{const w=G.w,x=i%w,r=[];if(x>0)r.push(i-1);if(x<w-1)r.push(i+1);if(i>=w)r.push(i-w);if(i<G.t.length-w)r.push(i+w);return r;};
+const pick=a=>a[Math.random()*a.length|0];
+const has=(i,k)=>around(i).find(j=>G.t[j]===ID[k]);
+const hasAir=i=>around(i).some(j=>G.t[j]===0||G.t[j]===ID.feu);
+function flame(i){const a=around(i).filter(j=>G.t[j]===0);if(a.length)set(pick(a),'feu');}
+
+// Explosion de jeu : tout le bloc d'explosif touché saute d'un coup, le rayon grandit avec sa taille
+const isBoom=t=>t===ID.poudre||t===ID.explosif;
+function detonate(start){
+  const {w,h}=G,stack=[start],cells=[];let sx=0,sy=0,power=0;
+  const take=j=>{power+=G.t[j]===ID.explosif?2.5:1;cells.push(j);sx+=j%w;sy+=j/w|0;set(j,'vide',600);};
+  take(start);
+  while(stack.length&&cells.length<600)for(const j of around(stack.pop()))if(isBoom(G.t[j])){take(j);stack.push(j);}
+  const cx=Math.round(sx/cells.length),cy=Math.round(sy/cells.length),R=Math.min(36,Math.round(3+Math.sqrt(power)*1.4));
+  find('boom');
+  for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
+    const x=cx+dx,y=cy+dy,d=Math.hypot(dx,dy);
+    if(d>R||x<0||y<0||x>=w||y>=h)continue;
+    const j=x+y*w,e=E[G.t[j]];
+    if(isBoom(G.t[j])){G.T[j]=900;continue;} // réaction en chaîne à l'image suivante
+    if(G.t[j]===0){if(d<R*.6&&Math.random()<.12)set(j,'feu');continue;}
+    if(e.type==='S'){ // les métaux résistent, la pierre ne cède que près du centre
+      const metal=e.cond&&e.key!=='pile';
+      if(!metal&&(e.key!=='pierre'||d<R*.45)&&Math.random()<1.1-d/R)set(j,'vide',300);
+    }else{ // poudres, liquides et gaz sont projetés vers l'extérieur
+      const k=(R-d)*(.6+Math.random())/(d||1),nx=Math.round(x+dx*k),ny=Math.round(y+dy*k-Math.random()*3);
+      if(nx>=0&&ny>=0&&nx<w&&ny<h&&G.t[nx+ny*w]===0){swap(j,nx+ny*w);G.v[nx+ny*w]=0;}
+    }
+  }
+  for(let n=0;n<R*7&&G.sparks.length<1500;n++){
+    const a=Math.random()*6.283,v=(.3+Math.random())*R/9;
+    G.sparks.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:12+Math.random()*28});
+  }
+}
+function moveSparks(){
+  const g=.06*G.g/9.81;
+  G.sparks=G.sparks.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=g;p.vx*=.97;p.vy*=.97;return --p.life>0&&p.x>=0&&p.y>=0&&p.x<G.w&&p.y<G.h;});
+}
+// Particules : n neutron, p proton, g photon gamma. Probabilités de jeu, classées comme dans la réalité.
+function emit(x,y,type,slow){
+  if(G.parts.length>=1500)return;
+  const a=Math.random()*6.283,v=type==='g'?2.6:type==='p'?1.4:slow?.6:1.6;
+  G.parts.push({x:x+.5,y:y+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,type,slow:!!slow,life:type==='n'?110:70});
+}
+function fission(i){
+  const x=i%G.w,y=i/G.w|0;find('fission');
+  G.T[i]=Math.min(3000,G.T[i]+55);
+  for(let n=Math.random()<.5?3:2;n>0;n--)emit(x,y,'n'); // 2 à 3 neutrons rapides
+  if(Math.random()<.5)emit(x,y,'g');
+  if(Math.random()<.012)set(i,'dechets',G.T[i]);
+}
+function hit(q,i){ // vrai si la particule est arrêtée
+  const id=G.t[i],k=E[id].key,r=Math.random();
+  if(q.type==='p'){if(r<(id?.5:.015)){if(id)G.T[i]+=3;return true;}return false;}
+  if(q.type==='g'){
+    if(!id)return false;
+    if(r<(k==='plomb'||k==='plombliq'?.6:E[id].dens/150000)){G.T[i]+=1;if(k.startsWith('plomb'))find('blindage');return true;}
+    return false;
+  }
+  if(!id)return false;
+  const bounce=slow=>{const a=Math.random()*6.283,v=slow?.6:1.6;q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v;q.slow=slow;};
+  switch(k){
+  case 'eau':case 'saumure':case 'glace':
+    if(r<.03){G.T[i]+=2;return true;}
+    if(!q.slow&&r<.45){if(r<.1)emit(i%G.w,i/G.w|0,'p');bounce(true);G.T[i]+=2;find('moderation');}
+    return false;
+  case 'graphite':if(!q.slow&&r<.3){bounce(true);find('moderation');}else if(q.slow&&r<.05)bounce(true);return false;
+  case 'bore':if(r<.85){G.T[i]+=2;find('absorption');return true;}return false;
+  case 'uranium':case 'uraniumliq':
+    if(r<(q.slow?.14:.008)){fission(i);return true;}
+    if(!q.slow&&r<.012){set(i,'plutonium',G.T[i]);find('plutonium');return true;}
+    return false;
+  case 'plutonium':case 'puliq':if(r<(q.slow?.2:.05)){fission(i);return true;}return false;
+  }
+  if(E[id].type!=='G'&&r<.06)bounce(q.slow);
+  return false;
+}
+function moveParts(){
+  const {w,h}=G,old=G.parts;G.parts=[];
+  for(const q of old){
+    if(--q.life<=0)continue;
+    const n=Math.ceil(Math.max(Math.abs(q.vx),Math.abs(q.vy)));let alive=true;
+    for(let s=0;s<n&&alive;s++){
+      q.x+=q.vx/n;q.y+=q.vy/n;
+      if(q.x<0||q.y<0||q.x>=w||q.y>=h){alive=false;break;}
+      if(hit(q,(q.x|0)+(q.y|0)*w))alive=false;
+    }
+    if(alive&&G.parts.length<1500)G.parts.push(q);
+  }
+}
+// Machines. step : case voisine dans la direction donnée, ou -1 au bord
+const DIRS=[[0,-1],[1,0],[-1,0]];
+function step(i,d){
+  const x=i%G.w+DIRS[d][0],y=(i/G.w|0)+DIRS[d][1];
+  return x<0||y<0||x>=G.w||y>=G.h?-1:x+y*G.w;
+}
+const PISTON={pistonh:0,pistond:1,pistong:2},FAN={ventih:0,ventid:1,ventig:2};
+const isPiston=id=>E[id].key in PISTON;
+function trigger(i){ // tout le bloc de pistons accolés part ensemble
+  const id=G.t[i],stack=[i];if(G.life[i])return;G.life[i]=36;
+  while(stack.length)for(const j of around(stack.pop()))if(G.t[j]===id&&!G.life[j]){G.life[j]=36;stack.push(j);}
+}
+function piston(i,d){
+  const n=G.life[i];if(!n)return;G.life[i]=n-1;
+  let p=step(i,d),last=-1;
+  while(p>=0&&G.t[p]===ID.tige){last=p;p=step(p,d);}
+  if(n>28&&p>=0){ // sortie : pousse une colonne de matière, bloquée par les solides
+    const path=[p];let q=p;
+    while(G.t[q]!==0){if((E[G.t[q]].type==='S'&&!FALL.split(' ').includes(E[G.t[q]].key))||path.length>40)return;q=step(q,d);if(q<0)return;path.push(q);}
+    for(let k=path.length-1;k>0;k--){swap(path[k],path[k-1]);G.v[path[k]]=0;}
+    set(p,'tige');G.life[p]=d;
+    if(path.length>1)find('piston');
+  }else if(n<=8&&last>=0)set(last,'vide',20);
+}
+function conveyor(i,d){
+  if(G.frame%2)return;
+  let j=i-G.w;
+  for(let k=0;k<12&&j>=0;k++,j-=G.w){
+    const e=E[G.t[j]];if(G.t[j]===0||e.type==='S'||e.type==='G')break;
+    const n=step(j,d);
+    if(n>=0&&G.m[j]!==G.frame&&(G.t[n]===0||E[G.t[n]].type==='G')){swap(j,n);find('convoyeur');}
+    if(e.type==='L')break;
+  }
+}
+function fan(i,d){
+  if(Math.random()>.6)return;
+  let j=step(i,d),reach=0;
+  const path=[];
+  while(j>=0&&reach++<18&&E[G.t[j]].type!=='S'){path.push(j);j=step(j,d);}
+  for(let k=path.length-1;k>=0;k--){ // le souffle emporte gaz, poudres légères et un peu de liquide
+    const a=path[k],b=step(a,d),e=E[G.t[a]];
+    if(!G.t[a]||b<0||G.t[b]!==0)continue;
+    if(e.type==='G'||(e.type==='P'&&Math.random()<1200/e.dens)||(e.type==='L'&&Math.random()<.2)){swap(a,b);G.v[b]=0;}
+  }
+}
+function machine(i,k){
+  if(k in PISTON){piston(i,PISTON[k]);return true;}
+  if(k in FAN){fan(i,FAN[k]);return true;}
+  switch(k){
+  case 'convd':conveyor(i,1);return true;
+  case 'convg':conveyor(i,2);return true;
+  case 'tige':{const d=G.life[i],back=step(i,d===0?0:d===1?2:1);
+    // une tige sans piston derrière elle disparaît
+    const b=d===0?i+G.w:back;
+    if(b<0||b>=G.t.length||(G.t[b]!==ID.tige&&!isPiston(G.t[b])))set(i,'vide',20);
+    return true;}
+  case 'pompe':{
+    if(Math.random()>.5)return true;
+    const src=[i+G.w,i-1,i+1].find(j=>j>=0&&j<G.t.length&&Math.abs(j%G.w-i%G.w)<2&&E[G.t[j]].type==='L');
+    if(src===undefined)return true;
+    let j=i-G.w;while(j>=0&&G.t[j]===ID.pompe)j-=G.w;
+    if(j>=0&&G.t[j]===0){swap(src,j);G.v[j]=0;find('pompe');}
+    return true;}
+  case 'robinet':{ // retient la première matière qui le touche, puis la reproduit
+    const a=around(i);
+    if(!G.life[i]){const j=a.find(j=>G.t[j]&&(E[G.t[j]].type!=='S'));if(j!==undefined)G.life[i]=G.t[j];}
+    else if(Math.random()<.08){const j=i+G.w;if(j<G.t.length&&G.t[j]===0)set(j,E[G.life[i]].key,E[G.life[i]].t??20);}
+    return true;}
+  case 'trou':for(const j of around(i))if(G.t[j]&&E[G.t[j]].type!=='S')set(j,'vide',20);return true;
+  case 'chaud':G.T[i]=600;return true;
+  case 'froid':G.T[i]=-60;return true;
+  }
+  return false;
+}
+function react(i){
+  const k=E[G.t[i]].key,T=G.T[i],r=Math.random();
+  const e=E[G.t[i]];
+  if(machine(i,k))return;
+  if(e.melt&&phase(i,e.melt[0],e.melt[2],true)){if(k==='sel')find('selfondu');else if(k!=='mercuresol')find('metal');set(i,e.melt[1],e.melt[0]);return;}
+  if(e.freeze&&phase(i,e.freeze[0],e.freeze[2],false)){set(i,e.freeze[1],e.freeze[0]);return;}
+  switch(k){
+  case 'srcn':if(r<.03)emit(i%G.w,i/G.w|0,'n');break;
+  case 'srcp':if(r<.03)emit(i%G.w,i/G.w|0,'p');break;
+  case 'srcg':if(r<.03)emit(i%G.w,i/G.w|0,'g');break;
+  case 'uranium':case 'uraniumliq':if(r<.00004)emit(i%G.w,i/G.w|0,'n');break;
+  case 'plutonium':case 'puliq':if(r<.0004)emit(i%G.w,i/G.w|0,r<.0002?'n':'g');break;
+  case 'dechets':if(r<.002){emit(i%G.w,i/G.w|0,'g');G.T[i]+=4;}break; // chaleur résiduelle
+  case 'poudre':case 'explosif':
+    if(T>(k==='poudre'?300:450)||has(i,'feu')!==undefined||has(i,'lave')!==undefined)detonate(i);
+    break;
+  case 'o2':if(r<.004)set(i,'vide');break;
+  case 'ampoule':if(G.life[i])G.life[i]--;break;
+  case 'graine':
+    if(T>60){if(r<.02)set(i,'cendre');break;}
+    if(T>5&&r<.01&&i+G.w<G.t.length&&['terre','sable','cendre','plante'].includes(E[G.t[i+G.w]].key)){const w=has(i,'eau');if(w!==undefined){set(i,'plante');G.life[i]=8+Math.random()*25;set(w,'vide');find('germe');}}
+    break;
+  case 'plante':{
+    if(T>250&&hasAir(i)){set(i,'feu',900);find('cendres');break;}
+    if(T<-5){set(i,'cendre');break;}
+    const w=has(i,'eau');
+    if(w!==undefined&&r<.03&&G.life[i]>0&&i>=G.w){
+      const x=i%G.w,d=Math.random()<.75?0:Math.random()<.5?-1:1,j=i-G.w+d;
+      if(x+d>=0&&x+d<G.w&&(G.t[j]===0||G.t[j]===ID.eau)){const h=G.life[i]-1;set(j,'plante');G.life[j]=h;set(w===j?i:w,w===j?'plante':'vide');}
+    }
+    break;}
+  case 'eau':
+    if(phase(i,0,24,false)){set(i,'glace',0);find('glace');}
+    else if(phase(i,100,160,true)){set(i,'vapeur',105);find('vapeur');}
+    break;
+  case 'saumure':
+    if(phase(i,-8,24,false))set(i,'glace',-8);
+    else if(phase(i,104,160,true))set(i,r<.2?'sel':'vapeur',106);
+    break;
+  case 'glace':if(phase(i,0,24,true))set(i,'eau',0);break;
+  case 'vapeur':if(T<98&&r<.01){set(i,'eau',95);find('pluie');}break;
+  case 'sable':if(phase(i,1713,60,true))set(i,'silice',1713);break;
+  case 'aerogel':if(T>1200)set(i,'silice',T);break;
+  case 'silice':if(T<1400&&r<.1){set(i,'verre',T);find('verre');}break;
+  case 'verre':if(T>1500)set(i,'silice',T);break;
+  case 'pierre':if(T>1200&&r<.05)set(i,'lave',T);break;
+  case 'lave':
+    if(T<900&&r<.05){set(i,'roche',T);find('roche');}
+    else if(r<.004)flame(i);
+    break;
+  case 'ferliq':if(phase(i,1538,165,false))set(i,'fer',1538);break;
+  case 'fer':
+    if(phase(i,1538,165,true)){set(i,'ferliq',1538);find('metal');break;}
+    if(r<.004){ // l'eau contient de l'air dissous ; le sel accélère la corrosion
+      if(has(i,'saumure')!==undefined||(r<.0008&&has(i,'eau')!==undefined)){set(i,'rouille');find('rouille');}
+    }
+    break;
+  case 'bois':
+    if(G.life[i]){
+      G.T[i]=Math.max(T,600);
+      if(has(i,'eau')!==undefined||has(i,'co2')!==undefined){G.life[i]=0;G.T[i]=90;break;}
+      if(r<.12)flame(i);
+      if(--G.life[i]===0){set(i,r<.3?'cendre':'fumee',400);find('cendres');}
+    }else if(T>300&&hasAir(i))G.life[i]=150+r*200;
+    break;
+  case 'huile':
+    if(T>250&&r<.2&&hasAir(i)){flame(i);if(r<.05)set(i,'feu',1000);else G.T[i]=Math.max(T,450);}
+    break;
+  case 'h2':
+    if(T>500){const air=hasAir(i);if(air){set(i,r<.5?'vapeur':'feu',1600);for(const j of around(i))if(G.t[j]===ID.h2)G.T[j]=Math.max(G.T[j],900);}}
+    break;
+  case 'feu':{
+    if(G.life[i]--<=1){set(i,r<.15?'fumee':'vide',r<.15?200:120);break;}
+    G.T[i]=Math.max(T,800);
+    for(const j of around(i)){ // contact direct avec la flamme
+      const n=G.t[j];
+      if(n===ID.bois){if(!G.life[j]&&Math.random()<.04){G.life[j]=150+Math.random()*200;G.T[j]=Math.max(G.T[j],500);}}
+      else if(n===ID.huile)G.T[j]=Math.max(G.T[j],G.T[j]+60);
+      else if(n===ID.h2)G.T[j]=900;
+      else if(n===ID.alu)G.T[j]+=60;
+    }
+    const w=has(i,'eau');
+    if(w!==undefined){G.T[w]+=40;set(i,'vide',100);}
+    else if(has(i,'co2')!==undefined||has(i,'azote')!==undefined)set(i,'vide',60);
+    break;}
+  case 'fumee':if(G.life[i]--<=1)set(i,'vide');break;
+  case 'sodium':{
+    const w=has(i,'eau')??has(i,'saumure');
+    if(w!==undefined&&r<.25){find('soude');set(i,'soude',Math.min(T+120,400));set(w,'h2',r<.08?700:200);G.T[i]+=200;}
+    break;}
+  case 'sel':{const w=has(i,'eau');if(w!==undefined&&r<.03){find('saumure');set(w,'saumure');set(i,'saumure',G.T[w]);}break;}
+  case 'acide':{
+    if(r>.08)break;
+    let j;
+    if((j=has(i,'soude'))!==undefined){find('neutre');set(i,'saumure',T+60);set(j,'saumure',G.T[j]+60);}
+    else if((j=has(i,'fer'))!==undefined){find('h2');set(j,'h2',T+15);set(i,'vide');}
+    else if((j=has(i,'rouille'))!==undefined){set(j,'vide');set(i,'eau',T);}
+    else if((j=has(i,'calcaire'))!==undefined){find('co2');set(j,'co2',T);set(i,'eau',T);}
+    else if((j=has(i,'sodium'))!==undefined){set(j,'sel',T+200);set(i,'h2',T+200);}
+    else if(T>110)set(i,'vapeur',T);
+    break;}
+  case 'alu':case 'aluliq':
+    if(T>=640){const j=has(i,'rouille');if(j!==undefined){find('thermite');set(i,'alumine',2400);set(j,'ferliq',2700);for(const n of around(j))G.T[n]+=500;}}
+    break;
+  case 'calcaire':
+    if(T>825&&r<.02){const a=around(i).find(j=>G.t[j]===0);find('chauxvive');set(i,'chaux',T-100);if(a!==undefined)set(a,'co2',300);}
+    break;
+  case 'chaux':{const w=has(i,'eau');if(w!==undefined&&r<.1){find('chaux');set(i,'eteinte',250);set(w,'vapeur',120);}break;}
+  case 'azote':if(T>-195&&r<.008)set(i,'vide',-150);else if(r<.03)G.T[i]=-196;break;
+  }
+}
+
+function canEnter(i,j,dir){ // la matière i peut-elle prendre la place de j ?
+  const a=E[G.t[i]],b=E[G.t[j]];
+  if(G.t[j]===0)return true;
+  if(a.type==='L'&&b.type==='P'&&dir>0)return a.dens>b.dens&&Math.random()<.15;
+  if(b.type==='S'||b.type==='P'||G.t[i]===G.t[j])return false;
+  return dir>0?a.dens>b.dens:a.dens<b.dens;
+}
+function move(i){
+  const e=E[G.t[i]];
+  if(e.type==='S'||G.t[i]===0)return;
+  const w=G.w,h=G.h;let x=i%w,y=i/w|0;const gr=G.g/9.81;
+  // convection : le fluide chaud, moins dense, passe au-dessus du même fluide plus froid
+  if(gr>0&&e.type!=='P'&&y>0&&G.t[i-w]===G.t[i]&&G.T[i]>G.T[i-w]+2&&Math.random()<.25){
+    const j=i-w+(Math.random()*3|0)-1;
+    if(G.t[j]===G.t[i]&&G.T[i]>G.T[j]&&Math.abs(j%w-x)<2){swap(i,j);return;}
+  }
+  if(e.type==='G'){
+    if(y===0&&Math.random()<.03){set(i,'vide',20);return;}
+    const up=e.dens<1.2?-1:1,ny=y+up;
+    if(gr>0&&Math.random()<Math.min(.85,.55*Math.sqrt(gr))&&ny>=0&&ny<h){
+      const nx=x+(Math.random()*3|0)-1,j=nx+ny*w;
+      if(nx>=0&&nx<w&&(G.t[j]===0||(E[G.t[j]].type==='G'&&(up<0?E[G.t[j]].dens>e.dens:E[G.t[j]].dens<e.dens)))){swap(i,j);return;}
+    }
+    const d=pick([-1,1,-w,w]),j=i+d;
+    if(j>=0&&j<w*h&&!(d===-1&&x===0)&&!(d===1&&x===w-1)&&G.t[j]===0)swap(i,j);
+    return;
+  }
+  if(gr===0)return;
+  let v=Math.min(G.v[i]+.25*gr,8),steps=Math.floor(v)+(Math.random()<v%1?1:0),moved=false;
+  G.v[i]=v;
+  while(steps-->0&&y<h-1){
+    const j=i+w;
+    if(!canEnter(i,j,1))break;
+    const drag=G.t[j]!==0&&E[G.t[j]].type==='L';
+    swap(i,j);i=j;y++;moved=true;
+    if(drag){G.v[i]=.3;break;}
+  }
+  if(moved||y>=h-1&&e.type==='P'){if(!moved)G.v[i]=0;return;}
+  G.v[i]=0;
+  const s=Math.random()<.5?-1:1;
+  if(y<h-1)for(const d of [s,-s]){const nx=x+d;if(nx>=0&&nx<w&&canEnter(i,i+w+d,1)){swap(i,i+w+d);return;}}
+  if(e.type==='L'){
+    if((e.key==='lave'||e.key==='silice')&&Math.random()<.8)return; // viscosité
+    for(const d of [s,-s]){
+      let j=i,cx=x;
+      for(let n=0;n<4;n++){const nx=cx+d;if(nx<0||nx>=w||!canEnter(j,j+d,1))break;swap(j,j+d);j+=d;cx=nx;if(y<h-1&&canEnter(j,j+w,1))break;}
+      if(j!==i)return;
+    }
+  }
+}
+
+// toute l'ampoule d'un seul tenant s'allume, pas seulement le pixel touché
+function light_up(j){
+  const {t,life}=G;if(life[j]===25)return;life[j]=25;
+  for(const st=[j];st.length;)for(const k of around(st.pop()))if(t[k]===ID.ampoule&&life[k]!==25){life[k]=25;st.push(k);}
+}
+// Courant : 3 = front d'onde, 2 et 1 = repos (empêche le retour en arrière)
+function elec(){
+  const {t,c,T,life}=G,heads=[],src=G.frame%10===0,P=ID.pile;
+  for(let i=0;i<t.length;i++){
+    if(c[i]){if(c[i]===3)heads.push(i);c[i]--;}
+    else if(src&&t[i]===P)heads.push(i);
+  }
+  for(const i of heads){
+    const e=E[t[i]];
+    if(e.cond&&T[i]<3000)T[i]+=e.cond;
+    for(const j of around(i)){
+      if(E[t[j]].cond&&!c[j])c[j]=3;
+      else if(isPiston(t[j]))trigger(j);
+      else if(t[j]===ID.ampoule){light_up(j);find('lumiere');}
+      else if(e.key==='soude'&&t[j]===ID.eau&&Math.random()<.04){set(j,Math.random()<.67?'h2':'o2',T[j]);find('electrolyse');}
+    }
+  }
+}
+let K,IC,SINK; // flux entre deux matières, inverse de la capacité, pertes vers l'ambiance
+function tables(){
+  const n=E.length;K=new Float32Array(n*n);IC=new Float32Array(n);SINK=new Float32Array(n);
+  for(let a=0;a<n;a++){
+    IC[a]=1/E[a].C;SINK[a]=a===0?.02:E[a].key==='aerogel'?0:.00003;
+    for(let b=0;b<n;b++){
+      // deux résistances en série (moyenne harmonique) ; λ^0,7 resserre l'écart pour rester jouable
+      const x=E[a].lam**.7,y=E[b].lam**.7;
+      K[a*n+b]=Math.min(.15*2*x*y/(x+y),.22*Math.min(E[a].C,E[b].C));
+    }
+  }
+}
+function heat(){
+  const {w,h,t,T}=G,n=E.length,lift=.2*Math.min(1,G.g/9.81);
+  if(!K)tables();
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+    const id=t[i];
+    if(x<w-1){const b=t[i+1],q=(T[i+1]-T[i])*K[id*n+b];T[i]+=q*IC[id];T[i+1]-=q*IC[b];}
+    if(y<h-1){
+      const b=t[i+w],q=(T[i+w]-T[i])*K[id*n+b];T[i]+=q*IC[id];T[i+w]-=q*IC[b];
+      if(!id&&!b&&T[i+w]>T[i]){const m=(T[i+w]-T[i])*lift;T[i]+=m;T[i+w]-=m;} // l'air chaud monte
+    }
+    let v=T[i];
+    // rayonnement (loi de Stefan-Boltzmann, en T⁴) des surfaces très chaudes exposées à l'air
+    if(id&&v>500&&((y&&!t[i-w])||(x&&!t[i-1])||(x<w-1&&!t[i+1])))v-=Math.min((v-20)*.02,3e-13*(v+273)**4*IC[id]);
+    T[i]=v+(20-v)*SINK[id];
+  }
+}
+// Solides mobiles : un bloc d'un seul tenant tombe, coule ou flotte. La pierre et les machines sont fixes.
+const FALL='bois glace plante fer cuivre or plomb etain verre aerogel uranium plutonium graphite bore explosif pile ampoule dechets roche mercuresol';
+let FIXED,MOB,DENS,seen,queue,stamp=0;
+function bodies(){
+  if(!MOB){
+    DENS=E.map(e=>e.dens);MOB=E.map(e=>FALL.split(' ').includes(e.key));
+    FIXED=E.map((e,n)=>e.type==='S'&&!MOB[n]&&!e.key.startsWith('conv'));
+  }
+  const {w,h,t}=G,N=t.length;
+  if(!seen||seen.length!==N){seen=new Uint32Array(N);queue=new Int32Array(N);}
+  stamp++;
+  let end=0,held=false,mass=0;
+  const visit=j=>{
+    const id=t[j];
+    if(MOB[id]){if(seen[j]!==stamp){seen[j]=stamp;queue[end++]=j;}}
+  };
+  for(let start=N-1;start>=0;start--){
+    if(!MOB[t[start]]||seen[start]===stamp)continue;
+    end=0;held=false;mass=0;visit(start);
+    for(let k=0;k<end;k++){
+      const i=queue[k],x=i%w,left=x>0,right=x<w-1,up=i>=w,low=i<N-w;mass+=DENS[t[i]];
+      // suspendu sous la pierre ou une machine : accroché ; les côtés et le dessous ne sont que des contacts
+      if(left)visit(i-1);
+      if(right)visit(i+1);
+      if(up){visit(i-w);if(FIXED[t[i-w]])held=true;if(left)visit(i-w-1);if(right)visit(i-w+1);}
+      if(low){visit(i+w);if(left)visit(i+w-1);if(right)visit(i+w+1);}
+    }
+    if(!held)rigid(Array.from(queue.subarray(0,end)));
+  }
+}
+// Corps rigides : chaque bloc garde sa forme d'origine, une position, un angle et des vitesses
+const BODIES=new Map();let nextBody=1;
+// Rotation par trois cisaillements : chaque pixel a une seule destination, aucune matière perdue
+function turn(x,y,a){
+  const q=Math.round(a/(Math.PI/2));
+  for(let k=((q%4)+4)%4;k>0;k--){const z=x;x=-y;y=z;}
+  const rem=a-q*Math.PI/2,s=-Math.tan(rem/2),c=Math.sin(rem);
+  x+=Math.round(s*y);y+=Math.round(c*x);x+=Math.round(s*y);
+  return [x,y];
+}
+function newBody(cells){
+  const {w}=G,id=nextBody++;let sx=0,sy=0;
+  for(const i of cells){sx+=i%w;sy+=i/w|0;G.b[i]=id;}
+  const cx=Math.round(sx/cells.length),cy=Math.round(sy/cells.length);
+  const B={id,ox:cells.map(i=>i%w-cx),oy:cells.map(i=>(i/w|0)-cy),idx:cells.slice(),x:cx,y:cy,a:0,vx:0,vy:0,va:0};
+  BODIES.set(id,B);return B;
+}
+function bodyOf(cells){
+  const B=BODIES.get(G.b[cells[0]]);
+  if(B&&B.idx.length===cells.length&&B.idx.every(i=>G.b[i]===B.id))return B;
+  return newBody(cells);
+}
+// Déplace le bloc vers (x,y,angle) si la place est libre ; le fluide chassé remplit la place quittée
+function place(B,x,y,a){
+  const {w,h,t}=G,dest=new Array(B.idx.length),mine=new Set(B.idx),next=new Set();
+  for(let n=0;n<dest.length;n++){
+    const p=turn(B.ox[n],B.oy[n],a),X=Math.round(x)+p[0],Y=Math.round(y)+p[1];
+    if(X<0||Y<0||X>=w||Y>=h)return false;
+    const j=X+Y*w;
+    if(!mine.has(j)){const e=E[t[j]];if(t[j]&&e.type!=='L'&&e.type!=='G')return false;}
+    dest[n]=j;next.add(j);
+  }
+  const arrays=[G.t,G.T,G.v,G.life,G.c,G.L,G.b];
+  const read=i=>arrays.map(A=>A[i]),write=(i,d)=>{arrays.forEach((A,k)=>A[i]=d[k]);G.m[i]=G.frame;};
+  const body=B.idx.map(read),fluid=dest.filter(j=>!mine.has(j)).map(read),left=B.idx.filter(i=>!next.has(i));
+  left.sort((p,q)=>(q/w|0)-(p/w|0));fluid.sort((p,q)=>E[q[0]].dens-E[p[0]].dens);
+  left.forEach((i,n)=>write(i,fluid[n]));
+  dest.forEach((j,n)=>{write(j,body[n]);if(seen)seen[j]=stamp;});
+  B.idx=dest;return true;
+}
+function rigid(cells){
+  if(cells.length>6000){ // très grand bloc : il tombe droit (rotation trop coûteuse)
+    const own=new Set(cells),w=G.w;
+    if(cells.every(i=>{const j=i+w;return j<G.t.length&&(own.has(j)||G.t[j]===0||E[G.t[j]].type==='G');})){cells.sort((a,b)=>b-a);for(const i of cells){swap(i,i+w);seen[i+w]=stamp;}}
+    return;
+  }
+  const B=bodyOf(cells),{w,h,t}=G,mine=new Set(B.idx),g=G.g/9.81;
+  let M=0,mx=0,my=0,x0=w,x1=0,y0=h,y1=0;
+  for(const i of B.idx){const x=i%w,y=i/w|0,m=E[t[i]].dens;M+=m;mx+=m*x;my+=m*y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+  mx/=M;my/=M;
+  // niveau du liquide de part et d'autre du bloc
+  // la surface est la moyenne de plusieurs colonnes, en ignorant les gouttes isolées
+  let level=h,rho=0,sum=0,cols=0;
+  const liq=j=>j<t.length&&E[t[j]].type==='L';
+  for(let d=1;d<=6;d++)for(const x of [x0-d,x1+d]){
+    if(x<0||x>=w)continue;
+    for(let y=Math.max(0,y0-4),j=x+y*w;y<h;y++,j+=w){
+      if(liq(j)&&liq(j+w)&&liq(j+2*w)){sum+=y;cols++;rho=Math.max(rho,E[t[j]].dens);break;}
+      if(t[j]&&E[t[j]].type!=='L'&&E[t[j]].type!=='G')break;
+    }
+  }
+  if(cols)level=sum/cols;
+  // poussée d'Archimède sur les pixels immergés : elle porte le bloc et le fait tourner
+  let up=0,torque=0,inertia=0,wet=0;
+  for(const i of B.idx){
+    const x=i%w,y=i/w|0,dx=x-mx,dy=y-my;inertia+=E[t[i]].dens*(dx*dx+dy*dy+.17);
+    if(rho&&y>=level){up+=rho;torque-=rho*dx;wet++;}
+  }
+  B.vy+=.18*g*(1-up/M);if(Math.abs(torque)>.5*rho)B.va+=.18*g*torque/inertia;
+  if(wet){B.vx*=.9;B.vy*=.82;B.va*=.9;if(wet<B.idx.length&&M/B.idx.length<rho)B.va+=(Math.random()-.5)*.004;
+    else if(Math.abs(B.va)<.012)B.va=0;} // un objet lourd et stable ne tremble pas
+  B.vy=Math.max(-1.2,Math.min(1.5,B.vy));B.va=Math.max(-.09,Math.min(.09,B.va));
+  // appuis (pour basculer au bord) et tapis roulants
+  let left=null,right=null,belt=0;
+  for(const i of B.idx){
+    const j=i+w,x=i%w,y=i/w|0;
+    if(j<t.length&&(mine.has(j)||(t[j]===0||E[t[j]].type==='L'||E[t[j]].type==='G')))continue;
+    if(!left||x<left[0])left=[x,y];if(!right||x>right[0])right=[x,y];
+    if(j<t.length){if(E[t[j]].key==='convd')belt=1;if(E[t[j]].key==='convg')belt=-1;}
+  }
+  if(belt&&G.frame%2===0&&place(B,B.x+belt,B.y,B.a)){B.x+=belt;find('convoyeur');return;}
+  const nx=B.x+B.vx,ny=B.y+B.vy,na=B.a+B.va;
+  const moved=Math.round(nx)!==Math.round(B.x)||Math.round(ny)!==Math.round(B.y)||Math.abs(B.va)>.004;
+  if(!moved||place(B,nx,ny,na)){B.x=nx;B.y=ny;B.a=na;}
+  else if(Math.abs(B.va)>.004&&place(B,B.x,B.y,na))B.a=na;
+  else if(place(B,nx,ny,B.a)){B.x=nx;B.y=ny;B.va*=.5;}
+  else{B.vy*=.2;B.vx*=.5;B.va*=.5;B.y=Math.round(B.y);}
+  // centre de gravité hors de l'appui : le bloc pivote autour du bord
+  if(left&&!belt&&(mx<left[0]-.6||mx>right[0]+.6)){
+    const right_=mx>right[0],piv=right_?right:left,d=right_?.07:-.07,c=Math.cos(d),sn=Math.sin(d);
+    const rx=B.x-piv[0],ry=B.y-piv[1],tx=piv[0]+c*rx-sn*ry,ty=piv[1]+sn*rx+c*ry;
+    if(place(B,tx,ty,B.a+d)){B.x=tx;B.y=ty;B.a+=d;}
+    else{ // le coin accroche : le bloc glisse hors de l'appui
+      const k=right_?1:-1;
+      for(const [ex,ey,ea] of [[k,0,d],[k,0,0],[k,-1,0],[k,1,0]])if(place(B,B.x+ex,B.y+ey,B.a+ea)){B.x+=ex;B.y+=ey;B.a+=ea;break;}
+    }
+  }
+}
+function tick(){
+  G.frame++;heat();elec();moveSparks();moveParts();
+  if(G.solids&&G.g>0&&!G.holding)bodies();
+  if(BODIES.size>600)BODIES.clear();
+  const {w,h}=G,ltr=G.frame&1;
+  for(let y=h-1;y>=0;y--)for(let n=0;n<w;n++){
+    const i=(ltr?n:w-1-n)+y*w;
+    if(G.m[i]===G.frame||G.t[i]===0)continue;
+    react(i);
+    if(G.m[i]!==G.frame){G.m[i]=G.frame;move(i);}
+  }
+}
+function clearAll(){G.t.fill(0);G.T.fill(20);G.v.fill(0);G.life.fill(0);G.c.fill(0);G.L.fill(0);G.sparks=[];G.parts=[];}
+function scene(name){
+  clearAll();const {w,h}=G;
+  const box=(x0,y0,x1,y1,k)=>{for(let y=Math.max(0,y0*h|0);y<Math.min(h,y1*h|0);y++)for(let x=x0*w|0;x<(x1*w|0);x++)set(x+y*w,k);};
+  box(0,.94,1,1,'pierre');
+  if(name==='circuit'){
+    box(.10,.60,.13,.66,'pile');box(.10,.66,.13,.94,'pierre');box(.28,.64,.30,.94,'pierre');box(.53,.68,.55,.94,'pierre');box(.13,.62,.45,.64,'cuivre');box(.45,.58,.52,.68,'ampoule');box(.45,.62,.52,.64,'cuivre');
+    box(.52,.62,.70,.64,'cuivre');box(.69,.62,.71,.93,'cuivre');
+    box(.56,.74,.59,.94,'verre');box(.86,.74,.89,.94,'verre');box(.59,.78,.86,.94,'eau');box(.59,.86,.86,.94,'soude');box(.69,.62,.71,.93,'cuivre');
+    return;
+  }
+  if(name==='usine'){
+    const tap=(fx,fy,key)=>{const x=fx*w|0,y=fy*h|0;for(let k=0;k<3;k++){set(x+k+y*w,'robinet');G.life[x+k+y*w]=ID[key];}};
+    tap(.10,.20,'sable');box(.06,.42,.55,.44,'convd');box(.40,.66,.72,.68,'convg');
+    box(.37,.90,.44,.94,'trou');
+    tap(.84,.30,'graine');box(.90,.34,.91,.66,'ventig');
+    box(.76,.86,.79,.94,'pierre');box(.93,.86,.96,.94,'pierre');box(.82,.90,.88,.93,'pistonh');box(.82,.93,.88,.94,'pile');
+    box(.82,.84,.88,.88,'sel');
+    return;
+  }
+  if(name==='reacteur'){
+    box(.14,.45,.17,.94,'pierre');box(.83,.45,.86,.94,'pierre');box(.17,.52,.83,.94,'eau');
+    for(const x of [.28,.36,.44,.52,.60,.68]){box(x,.60,x+.025,.94,'uranium');}
+    for(const x of [.245,.325,.405,.485,.565,.645,.725]){box(x,.56,x+.022,.94,'bore');}
+    box(.48,.91,.52,.94,'srcn');
+    return;
+  }
+  if(name==='isolation'){
+    box(.08,.82,.92,.94,'pierre');box(.08,.66,.11,.94,'pierre');box(.89,.66,.92,.94,'pierre');
+    box(.11,.74,.89,.82,'lave');box(.11,.71,.89,.74,'pierre');
+    box(.22,.63,.40,.71,'aerogel');box(.60,.63,.78,.71,'cuivre');
+    box(.25,.50,.37,.63,'glace');box(.63,.50,.75,.63,'glace');
+    return;
+  }
+  if(name==='jardin'){
+    box(0,.82,1,.94,'terre');box(.1,.70,.9,.73,'graine');box(.2,.20,.8,.32,'eau');return;
+  }
+  if(name==='fonderie'){
+    box(.08,.55,.11,.94,'pierre');box(.89,.55,.92,.94,'pierre');box(.11,.78,.89,.94,'pierre');box(.16,.68,.28,.78,'etain');box(.34,.68,.46,.78,'plomb');box(.54,.68,.66,.78,'alu');box(.72,.68,.84,.78,'cuivre');
+    for(let i=0;i<G.t.length;i++)if(G.t[i]===ID.pierre&&(i/w|0)>=(h*.78|0))G.T[i]=1180;
+    return;
+  }
+  box(.30,.72,.33,.94,'pierre');box(.66,.72,.69,.94,'pierre');
+  box(.33,.80,.66,.94,'eau');box(.33,.74,.66,.80,'huile');
+  box(.05,.78,.20,.94,'bois');
+  box(.75,.60,.95,.62,'fer');box(.83,.62,.87,.94,'pierre');
+  box(.40,.10,.58,.28,'sable');
+}
+// Fiches : [formule, masse volumique, fusion, ébullition, réactions simulées]
+const F={
+ vide:['≈ 78 % N₂, 21 % O₂','1,2 kg/m³','—','—','Son oxygène permet la combustion et la rouille.'],
+ sable:['SiO₂','≈ 1600 kg/m³ en tas','1713 °C','≈ 2950 °C *','Fondu puis refroidi : verre.'],
+ eau:['H₂O','1000 kg/m³','0 °C','100 °C','Dissout le sel. Na → soude + H₂. CaO → Ca(OH)₂.'],
+ glace:['H₂O solide','917 kg/m³','0 °C','—','Redevient de l’eau au-dessus de 0 °C.'],
+ huile:['mélange d’hydrocarbures','≈ 850 kg/m³','—','—','Brûle dès ≈ 250 °C avec de l’air.'],
+ bois:['surtout cellulose (C₆H₁₀O₅)ₙ','≈ 600 kg/m³','ne fond pas','—','Brûle dès ≈ 300 °C : fumée et cendres.'],
+ pierre:['basalte (silicates)','2900 kg/m³','≈ 1200 °C','—','Fond en lave.'],
+ lave:['silicates fondus','≈ 2700 kg/m³','—','—','Se solidifie en pierre sous 900 °C.'],
+ feu:['gaz chauds qui émettent de la lumière','< air','—','—','Enflamme bois, huile, H₂. Étouffé par eau, CO₂, azote.'],
+ fer:['Fe','7874 kg/m³','1538 °C','2862 °C *','Eau + air → rouille. Fe + 2 HCl → FeCl₂ + H₂.'],
+ rouille:['Fe₂O₃ (simplifié)','≈ 5240 kg/m³','≈ 1565 °C *','—','Thermite : 2 Al + Fe₂O₃ → Al₂O₃ + 2 Fe. Dissoute par HCl.'],
+ alu:['Al','2700 kg/m³','660 °C','2470 °C *','Thermite avec la rouille (dès 640 °C dans le jeu).'],
+ sodium:['Na','970 kg/m³','98 °C *','883 °C *','2 Na + 2 H₂O → 2 NaOH + H₂ + chaleur.'],
+ sel:['NaCl','2160 kg/m³','801 °C','1465 °C *','Se dissout dans l’eau : eau salée.'],
+ acide:['HCl dissous dans l’eau','≈ 1180 kg/m³','—','≈ 110 °C','HCl + NaOH → NaCl + H₂O. Attaque Fe, Na, calcaire, rouille.'],
+ calcaire:['CaCO₃','2700 kg/m³','se décompose','825 °C : CaO + CO₂','Avec HCl : dégage du CO₂.'],
+ chaux:['CaO','≈ 3340 kg/m³','≈ 2600 °C *','—','CaO + H₂O → Ca(OH)₂ + chaleur.'],
+ azote:['N₂ liquide','808 kg/m³','−210 °C *','−196 °C','Refroidit fortement, étouffe le feu.'],
+ h2:['H₂','0,09 kg/m³','−259 °C *','−253 °C *','2 H₂ + O₂ → 2 H₂O. S’enflamme vers 500 °C dans le jeu (réel ≈ 585 °C).'],
+ co2:['CO₂','1,98 kg/m³','sublime à −78 °C *','—','Étouffe le feu.'],
+ vapeur:['H₂O gazeuse','≈ 0,6 kg/m³','—','—','Se condense en eau sous 100 °C.'],
+ fumee:['gaz et suie','variable','—','—','Se disperse.'],
+ saumure:['NaCl dissous dans l’eau','jusqu’à 1200 kg/m³','−2 à −21 °C','≈ 104 °C','Accélère la rouille. Bouillie : laisse parfois du sel.'],
+ soude:['NaOH dissous dans l’eau','≈ 1100 kg/m³','—','—','Conduit le courant : sépare l’eau en H₂ et O₂. Neutralisée par HCl.'],
+ silice:['SiO₂ fondu','≈ 2400 kg/m³','—','—','Refroidi sous 1400 °C : verre.'],
+ verre:['SiO₂ amorphe','≈ 2500 kg/m³','ramollit progressivement','—','Refond au-dessus de 1500 °C.'],
+ ferliq:['Fe liquide','≈ 7000 kg/m³','1538 °C','2862 °C *','Se solidifie en refroidissant.'],
+ cendre:['oxydes et carbonates minéraux','≈ 700 kg/m³','—','—','Résidu de combustion.'],
+ alumine:['Al₂O₃','3950 kg/m³','2072 °C *','—','Produit de la thermite.'],
+ eteinte:['Ca(OH)₂','≈ 2200 kg/m³','se décompose *','—','Produit de la chaux vive et de l’eau.'],
+ cuivre:['Cu','8960 kg/m³','1085 °C','2562 °C *','Très bon conducteur : chauffe peu avec le courant.'],
+ or:['Au','19 300 kg/m³','1064 °C','2856 °C *','Ne rouille pas. Conducteur.'],
+ plomb:['Pb','11 340 kg/m³','327 °C','1749 °C *','Conducteur médiocre : chauffe avec le courant.'],
+ etain:['Sn','7300 kg/m³','232 °C','2602 °C *','Fond facilement. Conducteur.'],
+ mercure:['Hg','13 534 kg/m³','−39 °C','357 °C *','Métal liquide à 20 °C. Conducteur.'],
+ pile:['source de courant (simplifiée)','—','—','—','Envoie des impulsions dans les conducteurs qui la touchent.'],
+ ampoule:['verre + filament (simplifiée)','—','—','—','S’allume tout entière dès qu’un conducteur sous tension la touche.'],
+ terre:['minéraux et matière organique','≈ 1300 kg/m³','—','—','Support pour les graines.'],
+ graine:['matière vivante','≈ 1100 kg/m³','—','—','Germe sur de la terre, du sable ou de la cendre, avec de l’eau, entre 5 et 60 °C.'],
+ plante:['surtout eau et cellulose','≈ 700 kg/m³','—','—','Pousse en buvant l’eau. Brûle. Meurt sous −5 °C.'],
+ cuivreliq:['Cu liquide','≈ 8000 kg/m³','1085 °C','2562 °C *','Se solidifie en refroidissant.'],
+ orliq:['Au liquide','≈ 17 300 kg/m³','1064 °C','2856 °C *','Se solidifie en refroidissant.'],
+ plombliq:['Pb liquide','≈ 10 700 kg/m³','327 °C','1749 °C *','Se solidifie en refroidissant.'],
+ etainliq:['Sn liquide','≈ 6990 kg/m³','232 °C','2602 °C *','Se solidifie en refroidissant.'],
+ aluliq:['Al liquide','≈ 2380 kg/m³','660 °C','2470 °C *','Se solidifie en refroidissant.'],
+ selfondu:['NaCl liquide','≈ 1550 kg/m³','801 °C','1465 °C *','Conduit le courant, contrairement au sel solide.'],
+ mercuresol:['Hg solide','≈ 14 200 kg/m³','−39 °C','—','Fond au-dessus de −39 °C.'],
+ aerogel:['SiO₂ très poreux','≈ 100 kg/m³','≈ 1200 °C (devient dense)','—','L’un des meilleurs isolants solides : surtout de l’air piégé dans des pores minuscules.'],
+ poudre:['non précisée (matière de jeu)','≈ 1000 kg/m³','—','—','Explose au contact du feu, de la lave ou au-delà de 300 °C.'],
+ explosif:['non précisée (matière de jeu)','≈ 1600 kg/m³','—','—','Plus puissant que la poudre. Explose au feu ou au-delà de 450 °C.'],
+ uranium:['U','19 050 kg/m³','1132 °C','4131 °C *','Un neutron lent peut le fissionner (surtout l’isotope 235) : chaleur, 2 à 3 neutrons. L’isotope 238 peut donner du plutonium.'],
+ plutonium:['Pu','≈ 19 800 kg/m³','640 °C','3228 °C *','Fissile. Émet spontanément un peu de rayonnement.'],
+ graphite:['C','≈ 2200 kg/m³','sublime vers 3600 °C *','—','Modérateur : ralentit les neutrons en les absorbant très peu.'],
+ bore:['B','2340 kg/m³','≈ 2076 °C *','—','Absorbe les neutrons : sert à freiner ou arrêter la réaction.'],
+ srcn:['source simplifiée','—','—','—','Émet des neutrons rapides (points blancs, bleus une fois ralentis).'],
+ srcp:['source simplifiée','—','—','—','Émet des protons (points rouges), arrêtés très vite par la matière.'],
+ srcg:['source simplifiée','—','—','—','Émet des photons gamma (points verts). Le plomb les arrête bien.'],
+ dechets:['noyaux issus de la fission','—','—','—','Restent radioactifs et continuent de chauffer.'],
+ uraniumliq:['U liquide','≈ 17 300 kg/m³','1132 °C','4131 °C *','Cœur en fusion.'],
+ puliq:['Pu liquide','≈ 16 600 kg/m³','640 °C','3228 °C *','Se solidifie en refroidissant.'],
+ convd:['machine (simplifiée)','—','—','—','Entraîne vers la droite ce qui repose dessus.'],
+ convg:['machine (simplifiée)','—','—','—','Entraîne vers la gauche ce qui repose dessus.'],
+ pistonh:['machine (simplifiée)','—','—','—','Pousse vers le haut quand le courant arrive : touchez-le avec une pile ou un fil relié à une pile. Pousse aussi les blocs mobiles, mais pas la pierre ni les machines.'],
+ pistond:['machine (simplifiée)','—','—','—','Pousse vers la droite quand le courant arrive : touchez-le avec une pile ou un fil relié à une pile. Pousse aussi les blocs mobiles, mais pas la pierre ni les machines.'],
+ pistong:['machine (simplifiée)','—','—','—','Pousse vers la gauche quand le courant arrive : touchez-le avec une pile ou un fil relié à une pile. Pousse aussi les blocs mobiles, mais pas la pierre ni les machines.'],
+ ventih:['machine (simplifiée)','—','—','—','Souffle vers le haut les gaz, les poudres légères et un peu de liquide.'],
+ ventid:['machine (simplifiée)','—','—','—','Souffle vers la droite les gaz, les poudres légères et un peu de liquide.'],
+ ventig:['machine (simplifiée)','—','—','—','Souffle vers la gauche les gaz, les poudres légères et un peu de liquide.'],
+ pompe:['machine (simplifiée)','—','—','—','Aspire un liquide par le bas ou les côtés et le ressort au sommet de la colonne de pompes.'],
+ robinet:['machine (simplifiée)','—','—','—','Retient la première matière mobile qui le touche, puis la verse en dessous sans fin.'],
+ trou:['machine (simplifiée)','—','—','—','Fait disparaître la matière mobile qui le touche.'],
+ chaud:['machine (simplifiée)','—','—','—','Reste à 600 °C.'],
+ froid:['machine (simplifiée)','—','—','—','Reste à −60 °C.'],
+ tige:['machine (simplifiée)','—','—','—','Partie mobile d’un piston.'],
+ roche:['basalte (silicates)','2900 kg/m³','≈ 1200 °C','—','Lave refroidie. Tombe si rien ne la retient.'],
+ o2:['O₂','1,3 kg/m³','−219 °C *','−183 °C *','Produit par électrolyse, se mélange à l’air.']
+};
+// Carnet de découvertes : [titre, indice]
+const D={
+ vapeur:['Vaporisation','Chauffez de l’eau.'],pluie:['Condensation','Laissez la vapeur refroidir.'],glace:['Congélation','Refroidissez de l’eau.'],
+ verre:['Verre','Chauffez très fort du sable, puis attendez.'],roche:['Roche volcanique','Laissez la lave refroidir.'],cendres:['Combustion','Mettez le feu à du bois.'],
+ metal:['Fusion d’un métal','Certains métaux fondent avant 700 °C.'],selfondu:['Sel fondu','Le sel aussi peut fondre.'],saumure:['Dissolution','Un cristal blanc et de l’eau.'],
+ rouille:['Corrosion','Un métal, de l’eau, de l’air et de la patience.'],soude:['Métal alcalin','Un métal très réactif avec l’eau.'],neutre:['Neutralisation','Un acide rencontre une base.'],
+ h2:['Gaz léger','Un acide sur un métal.'],co2:['Effervescence','Un acide sur une roche claire.'],chauxvive:['Four à chaux','Cuisez du calcaire.'],
+ chaux:['Extinction de la chaux','De l’eau sur la chaux vive.'],thermite:['Thermite','Deux poudres métalliques et beaucoup de chaleur.'],
+ lumiere:['Circuit électrique','Reliez une pile à une ampoule.'],electrolyse:['Électrolyse','Faites passer le courant dans la soude au contact de l’eau.'],germe:['Germination','Une graine a soif.'],boom:['Explosion','Une poudre sombre et une flamme.'],
+ moderation:['Modération','Des neutrons rapides traversent de l’eau ou du graphite.'],fission:['Fission','Un neutron lent atteint un noyau lourd.'],
+ absorption:['Barres de contrôle','Une matière qui avale les neutrons.'],plutonium:['Production de plutonium','Des neutrons rapides sur de l’uranium.'],
+ convoyeur:['Transport','Déposez de la matière sur un tapis.'],piston:['Force mécanique','Un piston a besoin de courant.'],pompe:['Pompage','Faites monter un liquide.'],
+ blindage:['Blindage','Arrêtez des photons gamma avec un métal dense.']
+};
+</script>
+
+<script>
+// affiche l'erreur sur l'accueil pour pouvoir la signaler
+addEventListener('error',ev=>{const t=document.querySelector('.sub');if(t)t.textContent='Erreur : '+ev.message+' (ligne '+ev.lineno+')';});
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
+let cur='sable',tool='paint',paused=false,px=4,img,buf,pointer=null,down=false,last=null,grab=null,sheet=null;
+const rgb=E.map(e=>[1,3,5].map(i=>parseInt(e.color.slice(i,i+2),16)));
+const noise=Array.from({length:4096},()=>Math.random()*24-12);
+
+let shown=4; // taille réellement utilisée
+function fit(){
+  const W=$('wrap'),z=+$('zone').value/100;
+  if(G.t&&(!W.clientWidth||!W.clientHeight))return;
+  // taille de secours si la page n'est pas encore affichée : la grille doit toujours exister
+  const width=(W.clientWidth||innerWidth||360)*z,height=(W.clientHeight||innerHeight||600)*z;
+  // l'anti-lag limite le nombre de cases sur les grands cadres
+  const p=$('auto').checked?Math.max(px,Math.ceil(Math.sqrt(width*height/150000))):px;
+  const w=Math.max(20,Math.floor(width/p)),h=Math.max(20,Math.floor(height/p));
+  cv.style.width=width+'px';cv.style.height=height+'px';
+  if(w!==G.w||h!==G.h){
+    const first=!G.t;
+    resize(w,h,shown/p);cv.width=w;cv.height=h;img=ctx.createImageData(w,h);buf=img.data;
+    if(first)bottom();
+  }
+  shown=p;$('pv').textContent=p+' px';
+}
+function bottom(){const W=$('wrap');W.scrollTop=W.scrollHeight;W.scrollLeft=(W.scrollWidth-W.clientWidth)/2;}
+function thermal(T){ // bleu (froid) → noir → rouge → jaune → blanc
+  if(T<20){const a=Math.min(1,(20-T)/200);return [20,30+80*a,40+215*a];}
+  const a=Math.min(1,Math.sqrt((T-20)/2000));
+  return [20+235*Math.min(1,a*2.2),20+235*Math.max(0,Math.min(1,a*2-.6)),30+225*Math.max(0,a*3-2)];
+}
+function draw(){
+  const th=$('therm').checked;let count=0;
+  for(let i=0,p=0;i<G.t.length;i++,p+=4){
+    const id=G.t[i];if(id)count++;
+    let c,n=0;
+    if(th)c=thermal(G.T[i]);
+    else{
+      c=rgb[id];const e=E[id];
+      if(id){n=noise[(i*7+(e.type==='L'?G.frame>>3:0))&4095];if(e.key==='feu')n=Math.random()*80-40;}
+      const glow=id&&e.key!=='feu'?Math.max(0,Math.min(1,(G.T[i]-500)/1200)):0;
+      if(glow)c=[c[0]+(255-c[0])*glow,c[1]+(150-c[1])*glow*.7,c[2]*(1-glow*.6)];
+      if(e.key==='bois'&&G.life[i])c=[200,80+n*4,20];
+      if(e.key==='ampoule'&&G.life[i])c=[255,236,130];
+      if(G.c[i]===3)c=[190,235,255];
+      if(e.key[0]==='c'&&e.key.startsWith('conv')){const d=e.key==='convd'?-1:1;if(((i%G.w+d*(G.frame>>2))%4+4)%4===0)c=[190,198,210];}
+      if(e.key in FAN){const x=i%G.w,y=i/G.w|0,a=FAN[e.key]===0?y:FAN[e.key]===1?-x:x;if((((a+(G.frame>>2))%5)+5)%5===0)c=[180,230,225];}
+    }
+    buf[p]=c[0]+n;buf[p+1]=c[1]+n;buf[p+2]=c[2]+n;buf[p+3]=255;
+  }
+  for(const p of G.sparks){const o=((p.x|0)+(p.y|0)*G.w)*4;buf[o]=buf[o+1]=255*light;buf[o+2]=(p.life>10?255:170)*light;}
+  const PC={n:[255,255,255],s:[90,170,255],p:[255,110,110],g:[190,255,70]};
+  for(const q of G.parts){const o=((q.x|0)+(q.y|0)*G.w)*4,c=PC[q.type==='n'&&q.slow?'s':q.type];buf[o]=c[0]*light;buf[o+1]=c[1]*light;buf[o+2]=c[2]*light;}
+  ctx.putImageData(img,0,0);
+  $('count').textContent=count+' entités ('+G.w+'×'+G.h+')';
+  if(pointer){
+    const i=pointer.x+pointer.y*G.w;
+    if(i>=0&&i<G.t.length)$('probe').textContent='🔍 '+E[G.t[i]].name+' · '+Math.round(G.T[i])+' °C';
+  }
+}
+let hold=0; // durée d'appui : la flamme de « Chauffer » monte en puissance, comme un chalumeau
+function apply(x,y){
+  const r=tool==='heat'?Math.max(4,+$('brush').value+2):+$('brush').value,flame=Math.min(160,40+hold*2);
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+    const X=x+dx,Y=y+dy;
+    if(dx*dx+dy*dy>r*r-r*.5||X<0||Y<0||X>=G.w||Y>=G.h)continue;
+    const i=X+Y*G.w;
+    if(tool==='heat')G.T[i]=Math.min(3000,G.T[i]+flame);
+    else if(tool==='cool')G.T[i]=Math.max(-220,G.T[i]-20);
+    else if(tool==='erase')set(i,'vide',20);
+    else{
+      const e=E[ID[cur]];
+      if(G.t[i]!==0||(e.type!=='S'&&r>1&&Math.random()>.35))continue;
+      set(i,cur,e.t??20);
+    }
+  }
+}
+function pos(ev){const r=cv.getBoundingClientRect();return{x:Math.floor((ev.clientX-r.left)/r.width*G.w),y:Math.floor((ev.clientY-r.top)/r.height*G.h)};}
+cv.onpointerdown=ev=>{if($('app').classList.contains('sheet')){panel(false);return;}cv.setPointerCapture(ev.pointerId);down=true;hold=0;pointer=last=pos(ev);grab={x:ev.clientX,y:ev.clientY};if(tool==='look')inspect();else if(tool!=='pan'){keep();apply(pointer.x,pointer.y);}};
+cv.onpointermove=ev=>{
+  if(down&&tool==='pan'){$('wrap').scrollBy(grab.x-ev.clientX,grab.y-ev.clientY);grab={x:ev.clientX,y:ev.clientY};}
+  pointer=pos(ev);};
+cv.onpointerup=cv.onpointercancel=()=>{down=false;};
+
+function fiche(key){
+  const e=E[ID[key]],f=F[key],etat={S:'solide',P:'poudre',L:'liquide',G:'gaz'}[e.type];
+  const rows=[['Formule',f[0]],['État',key==='vide'||key==='feu'||key==='fumee'?'gaz':etat],['Masse vol.',f[1]],['Fusion',f[2]],['Ébullition',f[3]],['Conductivité',String(e.lam).replace('.',',')+' W/m·K'],['Capacité',String(e.C).replace('.',',')+' MJ/m³·K']].filter(x=>!(x[0]==='Capacité'&&e.type==='G'));
+  $('info').innerHTML='<b><i style="background:'+e.color+'"></i>'+e.name+'</b><dl>'+rows.map(x=>'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>').join('')+'</dl><p>'+f[4]+'</p>'+
+    (f.join('').includes('*')?'<small>* valeur réelle, pas encore simulée</small>':'');
+}
+function inspect(){const i=pointer.x+pointer.y*G.w;if(i>=0&&i<G.t.length){sheet=E[G.t[i]].key;fiche(sheet);tab('mat');if(phone.matches)panel(true);}}
+function ui(){
+  document.querySelectorAll('#els button,#mstrip button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.el===cur&&tool==='paint'));
+  document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
+  fiche(sheet||cur);
+  $('sel').innerHTML='Choisi : <b>'+E[ID[cur]].name+'</b>';$('bv').textContent=$('brush').value;$('pv').textContent=shown+' px';$('zv').textContent=$('zone').value+' %';cv.style.cursor=tool==='pan'?'grab':'crosshair';$('px').value=px;
+  $('pause').textContent=paused?'Reprendre':'Pause';
+}
+const CATS={'Poudres':'sable sel rouille alu sodium calcaire chaux terre graine','Liquides':'eau huile acide soude mercure azote lave',
+ 'Solides':'aerogel pierre bois glace fer cuivre or plomb etain','Gaz et énergie':'feu poudre explosif h2 co2 pile ampoule',
+ 'Machines':'convd convg pistonh pistond pistong ventih ventid ventig pompe robinet trou chaud froid',
+ 'Nucléaire':'uranium plutonium graphite bore srcn srcp srcg'};
+// Icônes en pixel art 16×16, dessinées par code : la forme dit l'état, le symbole dit l'élément
+const FONT={A:'010101111101101',B:'110101110101110',C:'111100100100111',E:'111100110100111',F:'111100110100100',G:'111100101101111',H:'101101111101101',L:'100100100100111',N:'110101101101101',O:'111101101101111',P:'111101111100100',S:'111100111001111',U:'101101101101111','2':'111001111100111'};
+function icon(key){
+  const cv=document.createElement('canvas');cv.width=cv.height=16;
+  const x=cv.getContext('2d'),col=E[ID[key]].color;
+  const R=(c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+  const shape=(c,rows,y)=>rows.forEach(([a,w],n)=>R(c,a,y+n,w));
+  const text=(t,y,c='#fff')=>{let a=Math.floor((17-t.length*4)/2);for(const ch of t){for(let n=0;n<15;n++)if(FONT[ch][n]==='1'){R('#000',a+n%3+1,y+(n/3|0)+1);}for(let n=0;n<15;n++)if(FONT[ch][n]==='1')R(c,a+n%3,y+(n/3|0));a+=4;}};
+  const heap=(c,y=5)=>{shape(c,[[7,2],[6,4],[5,6],[4,8],[3,10],[2,12],[1,14],[1,14]],y+3);R('#ffffff66',7,y+4);R('#ffffff55',5,y+7);R('#00000044',10,y+8);R('#00000044',8,y+6);R('#00000044',4,y+9);R('#ffffff44',11,y+9);};
+  const drop=c=>{shape(c,[[7,2],[7,2],[6,4],[5,6],[4,8],[3,10],[3,10],[3,10],[3,10],[4,8],[5,6]],3);R('#ffffffaa',5,9,1,3);R('#ffffffaa',6,8);};
+  const ingot=c=>{shape(c,[[4,9],[3,11],[2,13],[1,15],[1,15]],2);R('#ffffff88',4,2,9);R('#00000055',1,6,15);};
+  const block=c=>{R(c,2,3,12,11);R('#ffffff66',2,3,12,2);R('#00000055',2,12,12,2);R('#00000033',12,5,2,7);};
+  const cloud=c=>{shape(c,[[5,4],[4,7],[2,11],[1,14],[1,14],[2,12],[4,8]],1);R('#ffffff66',5,2,2);};
+  const arrow=(d,c='#fff')=>{ // h, d, g
+    if(d==='h'){shape(c,[[7,2],[6,4],[5,6],[4,8]],2);R(c,7,6,2,5);}
+    else{const m=v=>d==='d'?v:15-v;R(c,d==='d'?3:6,7,7,2);for(let n=0;n<4;n++)R(c,m(9+n),4+n,1,8-2*n);}
+  };
+  const metals={fer:'FE',cuivre:'CU',or:'AU',plomb:'PB',etain:'SN'};
+  if(key in metals){ingot(col);text(metals[key],9);}
+  else if(key==='mercure'){drop(col);text('HG',9);}
+  else if(key==='sable')heap(col);
+  else if(key==='sel'){for(const [a,b] of [[2,8],[9,9],[6,3]]){R('#cfd4da',a,b,5,5);R('#fff',a,b,4,4);}}
+  else if(key==='rouille'){heap(col,2);text('FE',10,'#ffd9b0');}
+  else if(key==='alu'){heap(col);text('AL',0);}
+  else if(key==='sodium'){heap(col);text('NA',0);}
+  else if(key==='calcaire'){shape(col,[[5,5],[3,9],[2,12],[1,14],[1,14],[2,13],[3,11]],6);R('#00000044',7,8,1,4);R('#ffffff77',4,8,2);}
+  else if(key==='chaux'){heap(col);R('#ff8a30',5,2,1,3);R('#ff8a30',10,1,1,4);R('#ffcf40',7,3,1,3);}
+  else if(key==='terre'){heap(col);R('#3f9b45',7,3,1,5);R('#3f9b45',5,3,2,2);R('#3f9b45',8,2,3,2);}
+  else if(key==='graine'){shape(col,[[6,3],[5,6],[4,8],[4,8],[5,6],[6,4]],8);R('#3f9b45',8,3,1,5);R('#6fd06f',9,2,3,2);R('#6fd06f',5,4,3,2);}
+  else if(key==='eau')drop(col);
+  else if(key==='huile'){drop(col);R('#ffd24a',9,10,2,3);}
+  else if(key==='acide'){drop(col);text('HCL',8,'#fff');}
+  else if(key==='soude'){drop(col);text('OH',8);}
+  else if(key==='azote'){drop(col);text('N2',8);}
+  else if(key==='lave'){R('#70737c',1,11,14,4);shape(col,[[6,4],[4,9],[2,12],[1,14]],8);R('#ffd23a',6,9,3);R('#ffd23a',10,11,2);R(col,7,3,2,3);R('#ffd23a',4,4);R('#ffd23a',11,5);}
+  else if(key==='pierre'){shape(col,[[5,5],[3,9],[2,12],[1,14],[1,14],[1,14],[2,13],[3,11],[5,7]],4);R('#ffffff44',4,6,3);R('#00000055',9,7,1,4);R('#00000055',10,10,3);}
+  else if(key==='bois'){R(col,1,5,12,7);R('#a9713f',11,5,4,7);R('#5c3519',12,7,2,3);R('#5c3519',2,7,6);R('#5c3519',4,10,5);}
+  else if(key==='glace'){block(col);R('#fff',4,6,1,4);R('#fff',5,5,2);R('#ffffffaa',8,9,3,1);}
+  else if(key==='aerogel'){R('#bcd6f255',2,3,12,11);for(const [a,b,w,h] of [[2,3,12,1],[2,13,12,1],[2,3,1,11],[13,3,1,11]])R(col,a,b,w,h);for(const [a,b] of [[5,6],[9,5],[7,9],[11,10],[4,11]])R('#fff',a,b);}
+  else if(key==='feu'){shape('#ff5a14',[[8,1],[7,2],[7,3],[5,6],[4,8],[3,10],[3,10],[3,10],[4,8],[5,6]],3);shape('#ffb020',[[7,2],[6,4],[5,6],[5,6],[6,4]],8);R('#fff2a0',7,10,2,3);}
+  else if(key==='poudre'){shape(col,[[5,6],[3,10],[3,10],[2,12],[2,12],[3,10],[3,10],[5,6]],7);R('#888',6,4,4,3);R('#d9b25f',9,2,1,2);R('#ffcf40',10,1,3,1);R('#fff',11,0,1,3);R('#ffffff55',4,9,2,2);}
+  else if(key==='explosif'){for(const a of [2,6,10]){R(col,a,5,3,10);R('#ffffff55',a,5,1,10);}R('#222',1,9,13,2);R('#d9b25f',7,2,1,3);R('#ffcf40',8,1,2);}
+  else if(key==='h2'){cloud(col);text('H2',9);}
+  else if(key==='co2'){cloud(col);text('CO2',9);}
+  else if(key==='pile'){R('#aaa',6,1,4,2);R(col,4,3,8,12);R('#333',4,9,8,6);R('#fff',7,4,2,4);R('#fff',6,5,4,2);R('#fff',6,11,4,1);}
+  else if(key==='ampoule'){shape('#ffe96a',[[5,6],[4,8],[3,10],[3,10],[3,10],[4,8],[5,6]],2);R('#888',6,9,4,5);R('#555',6,11,4,1);R('#c87000',6,5,1,3);R('#c87000',9,5,1,3);R('#c87000',7,4,2,1);}
+  else if(key==='uranium'||key==='plutonium'){ // trèfle radioactif au-dessus du symbole
+    for(let a=0;a<11;a++)for(let b=0;b<10;b++){
+      const dx=a-5,dy=b-4.5,d=Math.hypot(dx,dy);if(d>5.2)continue;
+      const blade=d>1.7&&d<4.6&&Math.floor((Math.atan2(dy,dx)*180/Math.PI+120+360)/60)%2===0;
+      R(blade||d<1?'#111':'#ffd23a',a+3,b);
+    }
+    text(key==='uranium'?'U':'PU',11,col);}
+  else if(key==='graphite'){block(col);text('C',6);}
+  else if(key==='bore'){R(col,3,1,4,14);R(col,9,1,4,14);R('#ffffff44',3,1,1,14);R('#ffffff44',9,1,1,14);text('B',5);}
+  else if(key.startsWith('src')){ // émetteur avec rayons, lettre de la particule dessous
+    const c={srcn:'#fff',srcp:'#ff6e6e',srcg:'#beff46'}[key];R('#667',5,2,6,6);R(c,6,3,4,4);
+    for(const [a,b] of [[7,0],[2,4],[12,4],[3,0],[11,0],[3,8],[11,8]])R(c,a,b,2,1);
+    text(key.slice(-1).toUpperCase(),10,c);}
+  else if(key.startsWith('conv')){arrow(key==='convd'?'d':'g',' #ffd23a'.trim());x.clearRect(0,0,16,2);R(col,0,11,16,4);for(const a of [1,5,9,13])R('#111',a,12,2,2);}
+  else if(key.startsWith('piston')){const d=key.slice(-1);x.save();if(d!=='h'){x.translate(8,8);x.rotate(d==='d'?Math.PI/2:-Math.PI/2);x.translate(-8,-8);}R(col,3,10,10,5);R('#d9d2c0',7,4,2,6);R('#d9d2c0',3,2,10,3);R('#00000044',3,13,10,2);x.restore();}
+  else if(key.startsWith('venti')){R(col,0,0,16,16);for(const [a,b] of [[2,2],[11,2],[2,11],[11,11]])R('#b4e6e1',a,b,3,3);arrow(key.slice(-1));}
+  else if(key==='pompe'){R(col,5,2,6,13);R('#8ab4f0',6,2,2,13);R(col,1,12,14,3);R('#fff',7,5,2,6);R('#fff',6,6,4,1);R('#fff',5,7,6,1);}
+  else if(key==='robinet'){R('#c8ccd4',1,3,11,3);R('#c8ccd4',9,3,4,7);R('#c04fa0',4,0,5,2);R('#c04fa0',6,2,1,1);R('#3b7dd8',10,11,2,2);R('#3b7dd8',10,14,2,2);}
+  else if(key==='trou'){shape('#8a5ac0',[[4,8],[2,12],[1,14],[1,14],[2,12],[4,8]],6);shape('#000',[[5,6],[3,10],[3,10],[5,6]],7);R('#d9b25f',5,1,2,2);R('#d9b25f',9,3,2,2);}
+  else if(key==='chaud'){R(col,1,11,14,4);for(const a of [3,7,11]){R('#ff8a30',a+1,2,2,3);R('#ff8a30',a,5,2,3);R('#ffcf40',a+1,8,2,2);}}
+  else if(key==='froid'){R(col,1,12,14,3);R('#dff6ff',7,1,2,9);R('#dff6ff',3,5,10,1);for(const [a,b] of [[4,2],[11,2],[5,3],[10,3],[5,7],[10,7],[4,8],[11,8]])R('#dff6ff',a,b);}
+  else block(col);
+  return cv;
+}
+for(const [title,keys] of Object.entries(CATS)){
+  const d=document.createElement('details'),h=document.createElement('summary'),g=document.createElement('div');h.textContent=title;g.className='grid';d.append(h,g);$('els').append(d);
+  for(const key of keys.split(' ')){
+    const e=E[ID[key]],b=document.createElement('button');b.dataset.el=key;
+    b.className='ic';b.title=e.name;b.setAttribute('aria-label',e.name);b.append(icon(key));
+    b.onclick=()=>{cur=key;sheet=null;tool='paint';ui();panel(false);};g.append(b);
+    // même matière dans la bande du téléphone, avec son nom (pas de survol au doigt)
+    const m=document.createElement('button'),n=document.createElement('small');m.dataset.el=key;n.textContent=e.name;m.append(icon(key),n);
+    m.onclick=b.onclick;$('mstrip').append(m);
+  }
+}
+// Téléphone : les outils passent en bas, le reste du panneau s'ouvre avec « Menu »
+const phone=matchMedia('(max-width:760px)');
+function panel(open){$('app').classList.toggle('sheet',open);$('opts').setAttribute('aria-expanded',open);}
+function arrange(){
+  panel(false);
+  if(phone.matches){$('toolrow').append($('tools'));$('app').classList.remove('full');$('menu').textContent='Agrandir';}
+  else $('side').insertBefore($('tools'),$('close').nextSibling);
+}
+$('opts').onclick=()=>panel(!$('app').classList.contains('sheet'));
+$('close').onclick=()=>panel(false);
+phone.addEventListener('change',arrange);arrange();
+$('side').addEventListener('click',ev=>{if(ev.target.closest('#disc li[data-k],#load'))panel(false);},true);
+$('scene').addEventListener('change',()=>panel(false));
+function tab(name){
+  document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===name;b.setAttribute('aria-selected',on);$('tab-'+b.dataset.tab).hidden=!on;});
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+tab('mat');
+// Écran d'accueil
+const CARDS=[['demo','sable','Démo','Sable, eau, huile'],['circuit','ampoule','Circuit','Courant et électrolyse'],['jardin','graine','Jardin','Faire pousser'],['fonderie','cuivre','Fonderie','Fondre les métaux'],
+ ['isolation','aerogel','Isolation','Glace et chaleur'],['usine','convd','Usine','Machines'],['reacteur','uranium','Réacteur','Fission nucléaire']];
+let mode='sand',goal=null;
+function view(name){for(const v of ['main','sand','about'])$('v-'+v).hidden=v!==name;}
+function home(show){
+  $('home').hidden=!show;
+  if(!show)return;
+  view('main');$('resume').hidden=!read('sb-save');
+  const done=read('sb-obj')||{};$('mn').textContent=Object.keys(D).filter(k=>done[k]).length+' / '+Object.keys(D).length;
+  $('m-sand').focus();
+}
+// Aide de chaque objectif : matières utiles et étapes
+const AIDE={
+ vapeur:['eau','Versez de l’eau.|Prenez l’outil Chauffer et passez sur l’eau jusqu’à 100 °C.'],
+ glace:['eau','Versez de l’eau.|Prenez l’outil Refroidir et passez dessus.'],
+ pluie:['eau','Versez de l’eau et chauffez-la jusqu’à obtenir de la vapeur.|Arrêtez de chauffer : en refroidissant, la vapeur redevient de l’eau.'],
+ cendres:['bois feu','Posez un bloc de bois.|Mettez du feu dessus et attendez.'],
+ saumure:['eau sel','Versez de l’eau.|Ajoutez du sel par-dessus.'],
+ germe:['terre graine eau','Faites un sol de terre.|Semez des graines dessus.|Arrosez avec de l’eau.'],
+ metal:['etain','Posez un petit bloc d’étain.|Chauffez-le : il fond à 232 °C.'],
+ boom:['poudre feu','Faites un petit tas de poudre.|Touchez-le avec du feu.'],
+ convoyeur:['convd sable','Tracez une ligne de convoyeur.|Versez du sable dessus.'],
+ lumiere:['pile cuivre ampoule','Posez une pile.|Reliez-la à une ampoule avec une ligne de cuivre.|Tout doit se toucher.'],
+ roche:['lave','Versez un peu de lave.|Attendez, ou utilisez Refroidir.'],
+ verre:['sable','Faites un tas de sable.|Prenez Chauffer et restez appuyé au même endroit : la flamme devient de plus en plus forte.|Quand le sable a fondu (1713 °C), relâchez et laissez refroidir.'],
+ h2:['fer acide','Posez un bloc de fer.|Versez de l’acide dessus.'],
+ co2:['calcaire acide','Faites un tas de calcaire.|Versez de l’acide dessus.'],
+ soude:['sodium eau','Versez de l’eau.|Ajoutez du sodium.'],
+ neutre:['soude acide','Versez de la soude.|Versez de l’acide dessus.'],
+ chauxvive:['calcaire','Faites un tas de calcaire.|Chauffez-le au-delà de 825 °C.'],
+ chaux:['chaux eau','Faites un tas de chaux vive.|Versez de l’eau dessus.'],
+ selfondu:['sel','Faites un tas de sel.|Chauffez-le jusqu’à 801 °C.'],
+ rouille:['fer eau sel','Posez un bloc de fer.|Versez de l’eau dessus, puis du sel.|Patientez quelques secondes.'],
+ pompe:['eau pompe','Versez de l’eau.|Dessinez une colonne de pompes dont le bas trempe dans l’eau.'],
+ piston:['pistonh pile sable','Posez des pistons ↑.|Placez une pile contre eux.|Versez du sable sur les pistons.'],
+ electrolyse:['pile soude eau','Posez une pile.|Versez de la soude jusqu’à toucher la pile.|Ajoutez de l’eau par-dessus.'],
+ thermite:['rouille alu feu','Mélangez rouille et aluminium (un peu de l’un, un peu de l’autre).|Chauffez fort le mélange ou mettez-y le feu.'],
+ moderation:['srcn eau','Versez de l’eau.|Placez une source de neutrons contre l’eau.'],
+ absorption:['srcn bore','Posez une source de neutrons.|Entourez-la de bore.'],
+ fission:['srcn eau uranium','Posez un bloc d’uranium.|Versez de l’eau autour.|Ajoutez une source de neutrons dans l’eau.'],
+ plutonium:['srcn uranium','Posez une source de neutrons.|Entourez-la d’uranium et patientez.'],
+ blindage:['srcg plomb','Posez une source de photons.|Entourez-la de plomb.']
+};
+const ORDER=Object.keys(AIDE);
+function showGoal(key){
+  goal=key&&!G.found[key]?key:ORDER.find(k=>!G.found[k]);
+  $('osteps').hidden=true;$('ohelp').setAttribute('aria-expanded','false');
+  $('ohelp').hidden=$('oskip').hidden=!goal;
+  if(!goal){$('otitle').textContent='Bravo, tout est découvert !';$('ohint').textContent='Recommencez dans l’onglet Découvertes, ou passez au bac à sable.';return;}
+  $('otitle').textContent='Objectif '+(ORDER.indexOf(goal)+1)+' / '+ORDER.length+' : '+D[goal][0];
+  $('ohint').textContent=D[goal][1];
+  const [mats,steps]=AIDE[goal],box=$('osteps'),ol=document.createElement('ol'),row=document.createElement('div');
+  for(const t of steps.split('|')){const li=document.createElement('li');li.textContent=t;ol.append(li);}
+  row.className='mats';
+  for(const k of mats.split(' ')){
+    const b=document.createElement('button');b.append(icon(k),E[ID[k]].name);
+    b.onclick=()=>{cur=k;sheet=null;tool='paint';ui();say(E[ID[k]].name+' choisi : dessinez.');};row.append(b);
+  }
+  box.replaceChildren(ol,row);journal();
+}
+function setMode(m){
+  mode=m;const o=m==='obj';
+  $('obj').hidden=!o;$('osteps').hidden=true;
+  document.querySelector('[data-tab="dec"]').hidden=!o;
+  for(const id of ['scenes','load','save'])$(id).hidden=o;
+  G.news.length=0;G.found=o?read('sb-obj')||{}:{};past.length=0;
+  tool='paint';tab('mat');
+  if(o)showGoal();
+}
+function begin(action,m='sand'){
+  panel(false);$('mstrip').scrollLeft=0;setMode(m);action();$('zone').value=100;fit();bottom();home(false);paused=false;ui();
+}
+function logo(){ // « SAND BOX » en lettres de sable
+  const c=$('logo').getContext('2d'),glyph={...FONT,D:'110101101101110',X:'101101010101101'};let x=1;
+  for(const ch of 'SAND BOX'){
+    if(ch===' '){x+=2;continue;}
+    for(let n=0;n<15;n++)if(glyph[ch][n]==='1'){c.fillStyle=['#d9b25f','#c99a45','#e6c478'][(x+n)%3];c.fillRect(x+n%3,1+(n/3|0),1,1);}
+    x+=4;
+  }
+}
+// Couleur du fond (l'air) ; sur fond clair les particules sont assombries pour rester visibles
+let light=1;
+const BGS={'Noir':'#0b0c10','Bleu nuit':'#14233d','Vert ardoise':'#1f332e','Ciel':'#a9d6f5','Sable clair':'#efe4c8','Blanc':'#f7f7f5'};
+function background(color){
+  if(!/^#[0-9a-f]{6}$/i.test(color))color=BGS.Noir;
+  rgb[0]=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+  light=.3*rgb[0][0]+.59*rgb[0][1]+.11*rgb[0][2]>140?.45:1;
+  $('wrap').style.background=color;$('bgc').value=color;store('sb-bg',color);
+  document.querySelectorAll('#bgs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===color));
+}
+for(const [name,color] of Object.entries(BGS)){
+  const b=document.createElement('button');b.dataset.c=color;b.title=name;b.setAttribute('aria-label','Fond '+name);b.style.background=color;
+  b.onclick=()=>background(color);$('bgs').lastElementChild.append(b);
+}
+{const c=document.createElement('input');c.type='color';c.id='bgc';c.title='Autre couleur';c.setAttribute('aria-label','Autre couleur de fond');c.oninput=()=>background(c.value);$('bgs').lastElementChild.append(c);}
+function journal(){
+  const k=ORDER;$('dn').textContent=k.filter(x=>G.found[x]).length+' / '+k.length;
+  $('disc').innerHTML=k.map(x=>G.found[x]?'<li class="ok">✓ '+D[x][0]+'</li>':'<li data-k="'+x+'"'+(x===goal?' class="now"':'')+'>? '+D[x][1]+'</li>').join('');
+}
+let toastT;
+function news(){
+  if(!G.news.length)return;
+  if(mode!=='obj'){G.news.length=0;return;}
+  $('toast').textContent='Réussi : '+G.news.map(k=>D[k][0]).join(', ');G.news.length=0;
+  clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',3500);
+  store('sb-obj',G.found);
+  if(goal&&G.found[goal])showGoal();
+  journal();
+}
+function say(m){$('toast').textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',2500);}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function read(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+// copie du monde : sert à l'annulation, à la sauvegarde et au rechargement
+const snap=()=>({w:G.w,h:G.h,k:E.map(e=>e.key),t:Array.from(G.t),T:Array.from(G.T,Math.round),l:Array.from(G.life)});
+function restore(o){
+  const {w,h}=G,sc=1;
+  resize(o.w,o.h);G.t.set(o.t.map(i=>ID[o.k[i]]??0));G.T.set(o.T);G.life.set(o.l);
+  G.t.forEach((v,i)=>{if(v===ID.robinet&&G.life[i])G.life[i]=ID[o.k[G.life[i]]]??0;});G.c.fill(0);G.v.fill(0);G.L.fill(0);G.parts=[];G.sparks=[];
+  if(o.w!==w||o.h!==h)resize(w,h,sc);
+}
+const past=[];
+function keep(){past.push(snap());if(past.length>8)past.shift();}
+function undo(){const o=past.pop();if(o)restore(o);else say('Rien à annuler');}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool===tool&&tool==='pan'?'paint':b.dataset.tool;ui();});
+$('brush').oninput=ui;
+$('px').oninput=()=>{px=+$('px').value;$('auto').checked=false;fit();ui();};
+$('zone').oninput=()=>{fit();bottom();ui();};
+$('solids').onchange=()=>{G.solids=$('solids').checked;};
+$('auto').onchange=()=>{fit();ui();};
+$('grav').onchange=()=>{G.g=+$('grav').value;};
+$('pause').onclick=()=>{paused=!paused;ui();};
+$('step').onclick=()=>{paused=true;tick();ui();};
+$('m-sand').onclick=()=>{view('sand');$('play').focus();};
+$('m-obj').onclick=()=>begin(clearAll,'obj');
+$('m-about').onclick=()=>view('about');
+document.querySelectorAll('.ret').forEach(b=>b.onclick=()=>view('main'));
+$('ohelp').onclick=()=>{$('osteps').hidden=!$('osteps').hidden;$('ohelp').setAttribute('aria-expanded',!$('osteps').hidden);};
+$('oskip').onclick=()=>{const left=ORDER.filter(k=>!G.found[k]);showGoal(left[(left.indexOf(goal)+1)%left.length]);};
+$('disc').onclick=ev=>{const li=ev.target.closest('li[data-k]');if(li)showGoal(li.dataset.k);};
+$('oreset').onclick=()=>{
+  const b=$('oreset');
+  if(b.dataset.sure){delete b.dataset.sure;b.textContent='Recommencer à zéro';G.found={};store('sb-obj',{});clearAll();showGoal();journal();}
+  else{b.dataset.sure=1;b.textContent='Toucher encore pour confirmer';setTimeout(()=>{delete b.dataset.sure;b.textContent='Recommencer à zéro';},3000);}
+};
+cv.addEventListener('pointerdown',()=>{$('osteps').hidden=true;$('ohelp').setAttribute('aria-expanded','false');});
+$('play').onclick=()=>begin(clearAll);
+$('resume').onclick=()=>begin(()=>{const o=read('sb-save');if(o)restore(o);});
+$('back').onclick=()=>home(true);
+$('clear').onclick=()=>{keep();clearAll();};
+$('undo').onclick=undo;
+$('save').onclick=()=>say(store('sb-save',snap())?'Monde sauvegardé':'Sauvegarde impossible ici');
+$('load').onclick=()=>{const o=read('sb-save');if(!o)return say('Aucune sauvegarde');keep();restore(o);say('Monde chargé');};
+$('scene').onchange=()=>{if($('scene').value){keep();scene($('scene').value);$('scene').value='';bottom();}};
+addEventListener('keydown',ev=>{
+  if(!$('home').hidden||ev.target.matches('input,select,button'))return;
+  if(ev.code==='Space'){ev.preventDefault();paused=!paused;ui();}
+  if(ev.key==='z'){undo();}
+});
+$('menu').onclick=()=>{$('menu').textContent=$('app').classList.toggle('full')?'Menu':'Agrandir';};
+new ResizeObserver(fit).observe($('wrap'));
+
+let frames=0,since=performance.now(),slow=0;
+function loop(now){
+  if(down&&pointer&&tool!=='pan'&&tool!=='look'){ // trait continu entre deux images
+    const n=Math.max(1,Math.abs(pointer.x-last.x),Math.abs(pointer.y-last.y));
+    if(tool==='paint'||tool==='erase')for(let s=1;s<=n;s++)apply(Math.round(last.x+(pointer.x-last.x)*s/n),Math.round(last.y+(pointer.y-last.y)*s/n));
+    else{apply(pointer.x,pointer.y);hold++;}
+    last=pointer;
+  }
+  G.holding=down&&tool==='paint';
+  if(!paused)tick();
+  draw();news();frames++;
+  if(now-since>1000){
+    const fps=Math.round(frames*1000/(now-since));
+    $('fps').textContent=fps+' images/s';
+    slow=fps<30&&!document.hidden?slow+1:0;
+    if(slow>=3&&$('auto').checked&&px<12){px++;fit();ui();slow=0;}
+    frames=0;since=now;
+  }
+  requestAnimationFrame(loop);
+}
+for(const [name,key,title,text] of CARDS){
+  const b=document.createElement('button'),d=document.createElement('span'),t=document.createElement('small');
+  d.textContent=title;t.textContent=text;d.append(t);b.append(icon(key),d);b.onclick=()=>begin(()=>scene(name));$('cards').append(b);
+}
+logo();
+function start(s){
+  if(s&&s.px){px=s.px;cur=s.cur;$('grav').value=s.g;G.g=+s.g;}
+  fit();scene('demo');setMode('sand');journal();background(read('sb-bg')||BGS.Noir);ui();home(true);requestAnimationFrame(loop);
+}
+window.claude?.hot?.snapshot(()=>({px,cur,g:$('grav').value,z:$('zone').value}));
+let started=false;
+const boot=s=>{if(!started){started=true;start(s);}};
+if(window.claude?.hot?.ready){window.claude.hot.ready(boot);setTimeout(()=>boot(window.claude.hot.data),500);}
+else boot(window.claude?.hot?.data);
+</script>
+</body>
+</html>
