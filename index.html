@@ -20,6 +20,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,M
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 #home #cards button{justify-content:flex-start;margin:0;gap:10px;text-align:left}#cards canvas{width:32px;height:32px;flex:none;image-rendering:pixelated;background:#14151b}
 #cards small{display:block;color:var(--mute);font-size:11px}
+[hidden]{display:none!important}
+#home button.mode{display:block;padding:14px;margin:8px 0;text-align:center}.mode b{display:block;font-size:17px}.mode small{color:var(--mute)}
+.about{text-align:left}.about p{margin:8px 0}.about ol{margin:4px 0;padding-left:22px}
+#obj{display:flex;align-items:center;gap:6px;border:2px solid var(--acc);background:var(--panel);padding:6px 8px}#obj[hidden]{display:none}
+#obj>div{flex:1;min-width:0}#otitle{display:block}#ohint{color:var(--mute);font-size:12px}#obj button{flex:none}
+#ofloat{position:relative;height:0;margin-top:-6px;z-index:3}
+#osteps{position:absolute;top:8px;left:8px;right:8px;background:var(--panel);border:2px solid var(--acc);padding:10px;max-height:50vh;overflow:auto}
+#osteps ol{margin:0 0 8px;padding-left:20px}#osteps .mats{display:flex;flex-wrap:wrap;gap:6px}#osteps .mats button canvas{width:28px;height:28px;image-rendering:pixelated;background:#14151b}
+#disc li[data-k]{cursor:pointer}#disc li.now{color:var(--acc);font-weight:600}
 #app{display:flex;gap:6px;padding:6px;height:100vh;height:100dvh}
 #stage{position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
 #wrap{flex:1;min-height:0;background:#0b0c10;border:2px solid var(--line);position:relative;overflow:auto}
@@ -51,7 +60,8 @@ details[open]>summary::before{content:'▼'}details>.grid{margin:4px 0 8px;grid-
 button.ic{justify-content:center;padding:4px;background:#14151b;min-height:50px}.ic canvas{display:block;width:40px;height:40px;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
 button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}#sel{margin:0 0 6px;color:var(--mute)}#sel b{color:var(--ink)}
 #disc{list-style:none;padding:0;margin:0;font-size:12px}#disc li{margin:3px 0;color:var(--mute)}#disc li.ok{color:var(--ink);font-weight:600}
-#toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--panel);border:2px solid var(--acc);padding:6px 12px;pointer-events:none;white-space:nowrap}#toast:empty{display:none}
+#toast{position:absolute;top:66px;z-index:4;left:50%;transform:translateX(-50%);background:var(--panel);border:2px solid var(--acc);padding:6px 12px;pointer-events:none;white-space:nowrap}#toast:empty{display:none}
+#count{min-width:24ch}#fps{min-width:13ch}#probe{order:9;flex-basis:100%;height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hand{margin-left:auto}#hand,#menu{padding:0 8px}
 @media (max-width:760px){#app{flex-direction:column;height:auto;min-height:100dvh}#stage{height:82vh;height:82dvh;flex:none}#side{width:100%}#app.full #stage{height:calc(100dvh - 12px)}}
 </style>
@@ -61,18 +71,37 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
  <div class="box">
   <canvas id="logo" width="33" height="7" aria-label="Sand box"></canvas>
   <p class="sub">Un bac à sable de chimie et de physique, pixel par pixel.</p>
-  <button id="play">▶ Nouveau monde vide</button>
-  <button id="resume" hidden>Reprendre ma sauvegarde</button>
-  <h2>Ou partir d’une expérience</h2>
-  <div id="cards"></div>
-  <p class="tip">Choisissez une matière, puis dessinez avec le doigt ou la souris. « Inspecter » affiche la fiche d’un pixel.</p>
+  <section id="v-main">
+   <button id="m-sand" class="mode"><b>Bac à sable</b><small>Jouez librement : toutes les matières, des scènes toutes prêtes.</small></button>
+   <button id="m-obj" class="mode"><b>Découvertes <span id="mn"></span></b><small>Des objectifs à réussir un par un, avec une aide.</small></button>
+   <button id="m-about">À propos : comment jouer ?</button>
+  </section>
+  <section id="v-sand" hidden>
+   <button id="play">▶ Nouveau monde vide</button>
+   <button id="resume" hidden>Reprendre ma sauvegarde</button>
+   <h2>Ou partir d’une expérience</h2>
+   <div id="cards"></div>
+   <button class="ret">← Retour</button>
+  </section>
+  <section id="v-about" hidden>
+   <div class="about">
+    <p><b>Le principe.</b> Chaque carré à l’écran est un petit morceau de matière. Il tombe, coule, chauffe, fond, brûle ou réagit avec ses voisins, en s’inspirant de phénomènes réels (simplifiés).</p>
+    <p><b>Jouer en 3 gestes.</b></p>
+    <ol><li>Dans <b>Matières</b>, ouvrez une catégorie et touchez une icône.</li><li>Dessinez dans le cadre noir avec le doigt ou la souris.</li><li>Observez, puis mélangez, chauffez ou refroidissez.</li></ol>
+    <p><b>Les outils.</b> Poser ajoute la matière, Gomme efface, Chauffer et Refroidir changent la température, Inspecter affiche la fiche d’un pixel, Annuler revient en arrière.</p>
+    <p><b>Un but ?</b> Choisissez le mode Découvertes : le jeu vous propose un objectif à la fois.</p>
+   </div>
+   <button class="ret">← Retour</button>
+  </section>
  </div>
 </div>
 <div id="app">
  <div id="stage">
+  <div id="obj" hidden><div><b id="otitle"></b><span id="ohint"></span></div><button id="ohelp" aria-expanded="false">Aide</button><button id="oskip">Passer</button></div>
+  <div id="ofloat"><div id="osteps" hidden></div></div>
   <div id="wrap"><canvas id="c" aria-label="Zone de jeu"></canvas></div>
   <div id="toast" role="status"></div>
-  <div id="hud"><span id="count"></span><span id="fps"></span><span id="probe"></span><button id="hand" data-tool="pan">Déplacer</button><button id="menu">Agrandir</button></div>
+  <div id="hud"><span id="count"></span><span id="fps"></span><span id="probe"></span><button id="hand" data-tool="pan">Déplacer</button><button id="menu">Agrandir</button><button id="back">Accueil</button></div>
  </div>
  <div id="side">
   <div class="grid">
@@ -89,19 +118,19 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
   <section id="tab-par" hidden>
   <label>Gravité
    <select id="grav"><option value="0">Apesanteur (0 m/s²)</option><option value="1.62">Lune (1,6)</option><option value="3.71">Mars (3,7)</option><option value="9.81" selected>Terre (9,8)</option><option value="24.79">Jupiter (24,8)</option></select></label>
-  <label>Taille du cadre de jeu : <b id="zv"></b><input id="zone" type="range" min="100" max="300" step="25" value="150"></label>
+  <label>Taille du cadre de jeu : <b id="zv"></b><input id="zone" type="range" min="100" max="300" step="25" value="100"></label>
   <label>Taille d'une entité : <b id="pv"></b><input id="px" type="range" min="2" max="12" value="4"></label>
   <label><input id="auto" type="checkbox" checked> Anti-lag automatique</label>
   <div id="bgs">Couleur du fond<div></div></div>
   <label><input id="therm" type="checkbox"> Vue thermique</label>
-  <label><input id="solids" type="checkbox" checked> Les solides tombent et flottent</label>
+  <label><input id="solids" type="checkbox"> Physique réaliste (les solides tombent et flottent)</label>
   <div class="grid">
-   <button id="back">Accueil</button><button id="step">Un pas</button>
+   <button id="step">Un pas</button>
    <button id="clear">Vider</button><button id="save">Sauvegarder</button><button id="load">Charger</button>
   </div>
-  <label>Scène <select id="scene"><option value="">Choisir…</option><option value="demo">Démo</option><option value="circuit">Circuit et électrolyse</option><option value="usine">Usine (machines)</option><option value="reacteur">Réacteur nucléaire</option><option value="isolation">Isolation thermique</option><option value="jardin">Jardin</option><option value="fonderie">Fonderie</option></select></label>
+  <label id="scenes">Scène <select id="scene"><option value="">Choisir…</option><option value="demo">Démo</option><option value="circuit">Circuit et électrolyse</option><option value="usine">Usine (machines)</option><option value="reacteur">Réacteur nucléaire</option><option value="isolation">Isolation thermique</option><option value="jardin">Jardin</option><option value="fonderie">Fonderie</option></select></label>
   </section>
-  <section id="tab-dec" hidden><ul id="disc"></ul></section>
+  <section id="tab-dec" hidden><ul id="disc"></ul><button id="oreset">Recommencer à zéro</button></section>
  </div>
 </div>
 
@@ -207,18 +236,20 @@ function phase(i,Tm,lat,up){
   }
   return false;
 }
-const G={solids:true,holding:false,parts:[],sparks:[],L:null,w:0,h:0,t:null,T:null,v:null,life:null,m:null,frame:0,g:9.81,c:null,found:{},news:[]};
+const G={solids:false,holding:false,parts:[],sparks:[],L:null,w:0,h:0,t:null,T:null,v:null,life:null,m:null,frame:0,g:9.81,c:null,found:{},news:[]};
 function find(k){if(!G.found[k]){G.found[k]=1;G.news.push(k);}}
 function resize(w,h,sc=1){ // sc = ancienne taille d'entité / nouvelle ; ancré en bas au centre
   const o={...G};
   G.w=w;G.h=h;const n=w*h;
-  G.t=new Uint8Array(n);G.T=new Float32Array(n).fill(20);G.v=new Float32Array(n);G.life=new Uint16Array(n);G.m=new Uint32Array(n);G.c=new Uint8Array(n);G.L=new Float32Array(n);G.b=new Int32Array(n);G.sparks=[];G.parts=[];
-  if(!o.t)return;
+  G.t=new Uint8Array(n);G.T=new Float32Array(n).fill(20);G.v=new Float32Array(n);G.life=new Uint16Array(n);G.m=new Uint32Array(n);G.c=new Uint8Array(n);G.L=new Float32Array(n);G.b=new Int32Array(n);
+  if(!o.t){G.sparks=[];G.parts=[];return;}
+  for(const p of [...G.sparks,...G.parts]){p.x=(p.x-o.w/2)*sc+w/2;p.y=h-(o.h-p.y)*sc;}
+  const inside=p=>p.x>=0&&p.x<w&&p.y>=0&&p.y<h;G.sparks=G.sparks.filter(inside);G.parts=G.parts.filter(inside);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const sx=Math.floor((x+.5-w/2)/sc+o.w/2),sy=o.h-1-Math.floor((h-1-y)/sc);
     if(sx<0||sx>=o.w||sy<0)continue;
     const s=sx+sy*o.w,d=x+y*w;
-    G.t[d]=o.t[s];G.T[d]=o.T[s];G.life[d]=o.life[s];
+    G.t[d]=o.t[s];G.T[d]=o.T[s];G.life[d]=o.life[s];G.v[d]=o.v[s];G.c[d]=o.c[s];G.L[d]=o.L[s];
   }
 }
 function set(i,key,temp){
@@ -447,9 +478,8 @@ function react(i){
   case 'ferliq':if(phase(i,1538,165,false))set(i,'fer',1538);break;
   case 'fer':
     if(phase(i,1538,165,true)){set(i,'ferliq',1538);find('metal');break;}
-    if(r<.004&&hasAir(i)){
-      if(has(i,'saumure')!==undefined){set(i,'rouille');find('rouille');}
-      else if(r<.0008&&has(i,'eau')!==undefined){set(i,'rouille');find('rouille');}
+    if(r<.004){ // l'eau contient de l'air dissous ; le sel accélère la corrosion
+      if(has(i,'saumure')!==undefined||(r<.0008&&has(i,'eau')!==undefined)){set(i,'rouille');find('rouille');}
     }
     break;
   case 'bois':
@@ -888,6 +918,8 @@ const D={
 </script>
 
 <script>
+// affiche l'erreur sur l'accueil pour pouvoir la signaler
+addEventListener('error',ev=>{const t=document.querySelector('.sub');if(t)t.textContent='Erreur : '+ev.message+' (ligne '+ev.lineno+')';});
 const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
 let cur='sable',tool='paint',paused=false,px=4,img,buf,pointer=null,down=false,last=null,grab=null,sheet=null;
 const rgb=E.map(e=>[1,3,5].map(i=>parseInt(e.color.slice(i,i+2),16)));
@@ -895,8 +927,10 @@ const noise=Array.from({length:4096},()=>Math.random()*24-12);
 
 let shown=4; // taille réellement utilisée
 function fit(){
-  const W=$('wrap'),z=+$('zone').value/100,width=W.clientWidth*z,height=W.clientHeight*z;
-  if(!width||!height)return;
+  const W=$('wrap'),z=+$('zone').value/100;
+  if(G.t&&(!W.clientWidth||!W.clientHeight))return;
+  // taille de secours si la page n'est pas encore affichée : la grille doit toujours exister
+  const width=(W.clientWidth||innerWidth||360)*z,height=(W.clientHeight||innerHeight||600)*z;
   // l'anti-lag limite le nombre de cases sur les grands cadres
   const p=$('auto').checked?Math.max(px,Math.ceil(Math.sqrt(width*height/150000))):px;
   const w=Math.max(20,Math.floor(width/p)),h=Math.max(20,Math.floor(height/p));
@@ -1070,12 +1104,75 @@ tab('mat');
 // Écran d'accueil
 const CARDS=[['demo','sable','Démo','Sable, eau, huile'],['circuit','ampoule','Circuit','Courant et électrolyse'],['jardin','graine','Jardin','Faire pousser'],['fonderie','cuivre','Fonderie','Fondre les métaux'],
  ['isolation','aerogel','Isolation','Glace et chaleur'],['usine','convd','Usine','Machines'],['reacteur','uranium','Réacteur','Fission nucléaire']];
+let mode='sand',goal=null;
+function view(name){for(const v of ['main','sand','about'])$('v-'+v).hidden=v!==name;}
 function home(show){
   $('home').hidden=!show;
-  if(show){$('resume').hidden=!read('sb-save');$('play').focus();}
+  if(!show)return;
+  view('main');$('resume').hidden=!read('sb-save');
+  const done=read('sb-obj')||{};$('mn').textContent=Object.keys(D).filter(k=>done[k]).length+' / '+Object.keys(D).length;
+  $('m-sand').focus();
 }
-function begin(action){
-  keep();action();bottom();home(false);paused=false;ui();
+// Aide de chaque objectif : matières utiles et étapes
+const AIDE={
+ vapeur:['eau','Versez de l’eau.|Prenez l’outil Chauffer et passez sur l’eau jusqu’à 100 °C.'],
+ glace:['eau','Versez de l’eau.|Prenez l’outil Refroidir et passez dessus.'],
+ pluie:['eau','Versez de l’eau et chauffez-la jusqu’à obtenir de la vapeur.|Arrêtez de chauffer : en refroidissant, la vapeur redevient de l’eau.'],
+ cendres:['bois feu','Posez un bloc de bois.|Mettez du feu dessus et attendez.'],
+ saumure:['eau sel','Versez de l’eau.|Ajoutez du sel par-dessus.'],
+ germe:['terre graine eau','Faites un sol de terre.|Semez des graines dessus.|Arrosez avec de l’eau.'],
+ metal:['etain','Posez un petit bloc d’étain.|Chauffez-le : il fond à 232 °C.'],
+ boom:['poudre feu','Faites un petit tas de poudre.|Touchez-le avec du feu.'],
+ convoyeur:['convd sable','Tracez une ligne de convoyeur.|Versez du sable dessus.'],
+ lumiere:['pile cuivre ampoule','Posez une pile.|Reliez-la à une ampoule avec une ligne de cuivre.|Tout doit se toucher.'],
+ roche:['lave','Versez un peu de lave.|Attendez, ou utilisez Refroidir.'],
+ verre:['sable','Faites un tas de sable.|Chauffez longtemps au même endroit (1713 °C).|Arrêtez et laissez refroidir.'],
+ h2:['fer acide','Posez un bloc de fer.|Versez de l’acide dessus.'],
+ co2:['calcaire acide','Faites un tas de calcaire.|Versez de l’acide dessus.'],
+ soude:['sodium eau','Versez de l’eau.|Ajoutez du sodium.'],
+ neutre:['soude acide','Versez de la soude.|Versez de l’acide dessus.'],
+ chauxvive:['calcaire','Faites un tas de calcaire.|Chauffez-le au-delà de 825 °C.'],
+ chaux:['chaux eau','Faites un tas de chaux vive.|Versez de l’eau dessus.'],
+ selfondu:['sel','Faites un tas de sel.|Chauffez-le jusqu’à 801 °C.'],
+ rouille:['fer eau sel','Posez un bloc de fer.|Versez de l’eau dessus, puis du sel.|Patientez quelques secondes.'],
+ pompe:['eau pompe','Versez de l’eau.|Dessinez une colonne de pompes dont le bas trempe dans l’eau.'],
+ piston:['pistonh pile sable','Posez des pistons ↑.|Placez une pile contre eux.|Versez du sable sur les pistons.'],
+ electrolyse:['pile soude eau','Posez une pile.|Versez de la soude jusqu’à toucher la pile.|Ajoutez de l’eau par-dessus.'],
+ thermite:['rouille alu feu','Mélangez rouille et aluminium (un peu de l’un, un peu de l’autre).|Chauffez fort le mélange ou mettez-y le feu.'],
+ moderation:['srcn eau','Versez de l’eau.|Placez une source de neutrons contre l’eau.'],
+ absorption:['srcn bore','Posez une source de neutrons.|Entourez-la de bore.'],
+ fission:['srcn eau uranium','Posez un bloc d’uranium.|Versez de l’eau autour.|Ajoutez une source de neutrons dans l’eau.'],
+ plutonium:['srcn uranium','Posez une source de neutrons.|Entourez-la d’uranium et patientez.'],
+ blindage:['srcg plomb','Posez une source de photons.|Entourez-la de plomb.']
+};
+const ORDER=Object.keys(AIDE);
+function showGoal(key){
+  goal=key&&!G.found[key]?key:ORDER.find(k=>!G.found[k]);
+  $('osteps').hidden=true;$('ohelp').setAttribute('aria-expanded','false');
+  $('ohelp').hidden=$('oskip').hidden=!goal;
+  if(!goal){$('otitle').textContent='Bravo, tout est découvert !';$('ohint').textContent='Recommencez dans l’onglet Découvertes, ou passez au bac à sable.';return;}
+  $('otitle').textContent='Objectif '+(ORDER.indexOf(goal)+1)+' / '+ORDER.length+' : '+D[goal][0];
+  $('ohint').textContent=D[goal][1];
+  const [mats,steps]=AIDE[goal],box=$('osteps'),ol=document.createElement('ol'),row=document.createElement('div');
+  for(const t of steps.split('|')){const li=document.createElement('li');li.textContent=t;ol.append(li);}
+  row.className='mats';
+  for(const k of mats.split(' ')){
+    const b=document.createElement('button');b.append(icon(k),E[ID[k]].name);
+    b.onclick=()=>{cur=k;sheet=null;tool='paint';ui();say(E[ID[k]].name+' choisi : dessinez.');};row.append(b);
+  }
+  box.replaceChildren(ol,row);journal();
+}
+function setMode(m){
+  mode=m;const o=m==='obj';
+  $('obj').hidden=!o;$('osteps').hidden=true;
+  document.querySelector('[data-tab="dec"]').hidden=!o;
+  for(const id of ['scenes','load','save'])$(id).hidden=o;
+  G.news.length=0;G.found=o?read('sb-obj')||{}:{};past.length=0;
+  tool='paint';tab('mat');
+  if(o)showGoal();
+}
+function begin(action,m='sand'){
+  setMode(m);action();$('zone').value=100;fit();bottom();home(false);paused=false;ui();
 }
 function logo(){ // « SAND BOX » en lettres de sable
   const c=$('logo').getContext('2d'),glyph={...FONT,D:'110101101101110',X:'101101010101101'};let x=1;
@@ -1101,15 +1198,18 @@ for(const [name,color] of Object.entries(BGS)){
 }
 {const c=document.createElement('input');c.type='color';c.id='bgc';c.title='Autre couleur';c.setAttribute('aria-label','Autre couleur de fond');c.oninput=()=>background(c.value);$('bgs').lastElementChild.append(c);}
 function journal(){
-  const k=Object.keys(D);$('dn').textContent=k.filter(x=>G.found[x]).length+' / '+k.length;
-  $('disc').innerHTML=k.map(x=>G.found[x]?'<li class="ok">✓ '+D[x][0]+'</li>':'<li>? '+D[x][1]+'</li>').join('');
+  const k=ORDER;$('dn').textContent=k.filter(x=>G.found[x]).length+' / '+k.length;
+  $('disc').innerHTML=k.map(x=>G.found[x]?'<li class="ok">✓ '+D[x][0]+'</li>':'<li data-k="'+x+'"'+(x===goal?' class="now"':'')+'>? '+D[x][1]+'</li>').join('');
 }
 let toastT;
 function news(){
   if(!G.news.length)return;
-  $('toast').textContent='Découverte : '+G.news.map(k=>D[k][0]).join(', ');G.news.length=0;
+  if(mode!=='obj'){G.news.length=0;return;}
+  $('toast').textContent='Réussi : '+G.news.map(k=>D[k][0]).join(', ');G.news.length=0;
   clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',3500);
-  journal();store('sb-found',G.found);
+  store('sb-obj',G.found);
+  if(goal&&G.found[goal])showGoal();
+  journal();
 }
 function say(m){$('toast').textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',2500);}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
@@ -1119,7 +1219,7 @@ const snap=()=>({w:G.w,h:G.h,k:E.map(e=>e.key),t:Array.from(G.t),T:Array.from(G.
 function restore(o){
   const {w,h}=G,sc=1;
   resize(o.w,o.h);G.t.set(o.t.map(i=>ID[o.k[i]]??0));G.T.set(o.T);G.life.set(o.l);
-  G.t.forEach((v,i)=>{if(v===ID.robinet&&G.life[i])G.life[i]=ID[o.k[G.life[i]]]??0;});G.c.fill(0);
+  G.t.forEach((v,i)=>{if(v===ID.robinet&&G.life[i])G.life[i]=ID[o.k[G.life[i]]]??0;});G.c.fill(0);G.v.fill(0);G.L.fill(0);G.parts=[];G.sparks=[];
   if(o.w!==w||o.h!==h)resize(w,h,sc);
 }
 const past=[];
@@ -1134,6 +1234,19 @@ $('auto').onchange=()=>{fit();ui();};
 $('grav').onchange=()=>{G.g=+$('grav').value;};
 $('pause').onclick=()=>{paused=!paused;ui();};
 $('step').onclick=()=>{paused=true;tick();ui();};
+$('m-sand').onclick=()=>{view('sand');$('play').focus();};
+$('m-obj').onclick=()=>begin(clearAll,'obj');
+$('m-about').onclick=()=>view('about');
+document.querySelectorAll('.ret').forEach(b=>b.onclick=()=>view('main'));
+$('ohelp').onclick=()=>{$('osteps').hidden=!$('osteps').hidden;$('ohelp').setAttribute('aria-expanded',!$('osteps').hidden);};
+$('oskip').onclick=()=>{const left=ORDER.filter(k=>!G.found[k]);showGoal(left[(left.indexOf(goal)+1)%left.length]);};
+$('disc').onclick=ev=>{const li=ev.target.closest('li[data-k]');if(li)showGoal(li.dataset.k);};
+$('oreset').onclick=()=>{
+  const b=$('oreset');
+  if(b.dataset.sure){delete b.dataset.sure;b.textContent='Recommencer à zéro';G.found={};store('sb-obj',{});clearAll();showGoal();journal();}
+  else{b.dataset.sure=1;b.textContent='Toucher encore pour confirmer';setTimeout(()=>{delete b.dataset.sure;b.textContent='Recommencer à zéro';},3000);}
+};
+cv.addEventListener('pointerdown',()=>{$('osteps').hidden=true;$('ohelp').setAttribute('aria-expanded','false');});
 $('play').onclick=()=>begin(clearAll);
 $('resume').onclick=()=>begin(()=>{const o=read('sb-save');if(o)restore(o);});
 $('back').onclick=()=>home(true);
@@ -1176,11 +1289,14 @@ for(const [name,key,title,text] of CARDS){
 }
 logo();
 function start(s){
-  if(s&&s.px){px=s.px;$('zone').value=s.z||150;cur=s.cur;$('grav').value=s.g;G.g=+s.g;}
-  fit();scene('demo');G.found=read('sb-found')||{};journal();background(read('sb-bg')||BGS.Noir);ui();home(true);requestAnimationFrame(loop);
+  if(s&&s.px){px=s.px;cur=s.cur;$('grav').value=s.g;G.g=+s.g;}
+  fit();scene('demo');setMode('sand');journal();background(read('sb-bg')||BGS.Noir);ui();home(true);requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot(()=>({px,cur,g:$('grav').value,z:$('zone').value}));
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+let started=false;
+const boot=s=>{if(!started){started=true;start(s);}};
+if(window.claude?.hot?.ready){window.claude.hot.ready(boot);setTimeout(()=>boot(window.claude.hot.data),500);}
+else boot(window.claude?.hot?.data);
 </script>
 </body>
 </html>
