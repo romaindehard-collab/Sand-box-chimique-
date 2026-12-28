@@ -637,7 +637,7 @@ function light_up(j){
 }
 // Décharge électrique dans du méthane : les chaînes s'allongent (2 CH4 → C2H6 + H2, puis C3H8, C4H10). Très simplifié.
 function couple(j){
-  const {t,T}=G;if(Math.random()>=(t[j]===ID.c3h8?.03:.1))return;
+  const {t,T}=G;if(Math.random()>=(t[j]===ID.c3h8?.07:.1))return;
   const k=around(j).find(n=>t[n]===ID.ch4);if(k===undefined)return;
   set(j,t[j]===ID.ch4?'c2h6':t[j]===ID.c2h6?'c3h8':'c4h10',T[j]);set(k,'h2',T[k]);
 }
@@ -1261,14 +1261,14 @@ const DAILY=[{
     'Le propane (C₃H₈) et le butane (C₄H₁₀) sont un peu des méthanes modifiés, à chaîne plus longue. On peut en fabriquer comme dans le jeu, mais on les récupère surtout là où ils existent déjà : mélangés au méthane dans le gaz naturel, et dans le pétrole. En refroidissant et en comprimant le gaz naturel, on les liquéfie et on les sépare du méthane.',
     'À 20 °C, il faut environ 2 bar pour garder le butane liquide et 8 bar pour le propane. On les utilise généralement en bonbonnes.',
     'Certaines bonbonnes et cartouches mélangent les deux liquides (par exemple 80 % de butane et 20 % de propane) pour profiter de leurs avantages : la pression reste modérée, ce qui permet une paroi plus fine, et le propane, qui s’évapore encore jusqu’à −42 °C, aide à utiliser la bouteille par temps froid.']},
-  goals:{c3h8:30,c4h10:15},mats:'ch4 pierre cuivre pile',locked:'c2h6 c3h8 c4h10',
-  steps:'Partez de ce monde vide et fabriquez du propane et du butane à partir du méthane.|Indice 1 : le méthane est plus léger que l’air, il monte. Prévoyez de quoi le retenir.|Indice 2 : une décharge électrique peut souder de petites molécules en chaînes plus longues.|Indice 3 : il faut beaucoup de méthane, voyez grand.'
+  goals:{c3h8:30,c4h10:10},mats:'ch4 pierre cuivre pile',locked:'c2h6 c3h8 c4h10',
+  steps:'Partez de ce monde vide et fabriquez du propane et du butane à partir du méthane.|Indice 1 : le méthane est plus léger que l’air, il monte. Prévoyez de quoi le retenir.|Indice 2 : une décharge électrique peut souder de petites molécules en chaînes plus longues.|Indice 3 : il faut beaucoup de méthane, voyez grand.|Indice 4 : le propane et le butane sont lourds et tombent. Placez le fil près du fond.'
 }];
-let day=null,dayKey='',dayWon=false;
+let day=null,dayKey='',dayWon=false,dayDone={};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 function dayChallenge(){const d=new Date(),n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,28))/864e5);return DAILY[(n%DAILY.length+DAILY.length)%DAILY.length];}
 function startDay(){
-  day=dayChallenge();dayKey=today();dayWon=false;
+  day=dayChallenge();dayKey=today();dayWon=false;dayDone={};
   // le bandeau prend sa taille définitive avant de construire la scène
   $('otitle').textContent='Défi du jour : '+day.title;$('ohint').textContent=Object.keys(day.goals).map(k=>E[ID[k]].name+' 0/'+day.goals[k]).join(' · ');
   fit();clearAll();
@@ -1281,8 +1281,9 @@ function startDay(){
 function dayProgress(){
   if(mode!=='day'||!day)return;
   const keys=Object.keys(day.goals),n=keys.map(k=>{let c=0;for(const v of G.t)if(v===ID[k]||v===ID[k+'liq'])c++;return c;});
-  if(keys.every((k,i)=>n[i]>=day.goals[k])&&!dayWon){dayWon=true;store('sb-day',dayKey);say('Défi du jour réussi !');}
-  $('ohint').textContent=dayWon?'Réussi ! À demain.':keys.map((k,i)=>E[ID[k]].name+' '+Math.min(n[i],day.goals[k])+'/'+day.goals[k]).join(' · ');
+  keys.forEach((k,i)=>{if(n[i]>=day.goals[k])dayDone[k]=1;}); // un gaz obtenu reste validé
+  if(keys.every(k=>dayDone[k])&&!dayWon){dayWon=true;store('sb-day',dayKey);say('Défi du jour réussi !');}
+  $('ohint').textContent=dayWon?'Réussi ! À demain.':keys.map((k,i)=>E[ID[k]].name+' '+(dayDone[k]?'✓':n[i]+'/'+day.goals[k])).join(' · ');
 }
 function setMode(m){
   mode=m;const o=m==='obj',d=m==='day';
