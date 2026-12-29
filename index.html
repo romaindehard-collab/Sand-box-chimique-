@@ -84,10 +84,23 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
 #card{position:fixed;inset:0;z-index:9;overflow:auto;background:#0b0c10c4;display:flex;padding:14px}
 #card .box{margin:auto;width:min(520px,100%);background:var(--panel);border:2px solid var(--acc);padding:18px}
 #card h2{margin:0 0 10px;font-size:16px;color:var(--acc)}#card p{margin:0 0 10px}#cclose{width:100%;justify-content:center;border-color:var(--acc);font-weight:600}
+#ohelp:disabled{opacity:.5;cursor:default}
+#board{position:fixed;inset:0;z-index:11;overflow:auto;background:#0b0c10c4;display:flex;padding:14px}
+#board .box{margin:auto;width:min(420px,100%);background:var(--panel);border:2px solid var(--acc);padding:18px}
+#board h2{margin:0 0 10px;font-size:16px;color:var(--acc)}#board p{margin:0 0 8px}
+#pseudo{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);padding:8px;width:100%;margin:4px 0;font-size:16px}
+#bsend,#bclose{width:100%;justify-content:center;border-color:var(--acc);margin-top:6px}#bsend:disabled{opacity:.5}
+#blist{margin:8px 0;padding:0;list-style:none}#blist li{display:flex;justify-content:space-between;gap:10px;padding:4px 6px;border-bottom:1px solid var(--line)}#blist li.me{font-weight:700;color:var(--acc)}
+#obj{flex-wrap:wrap}@media (max-width:760px){#obj{gap:4px}#obj>div{flex-basis:100%}#obj button{flex:1 1 auto;justify-content:center;padding:4px}}
 </style>
 </head>
 <body>
 <div id="card" role="dialog" aria-modal="true" aria-labelledby="ctitle" hidden><div class="box"><h2 id="ctitle"></h2><div id="ctext"></div><button id="cclose">Relever le défi</button></div></div>
+<div id="board" role="dialog" aria-modal="true" aria-labelledby="btitle" hidden><div class="box">
+ <h2 id="btitle">Classement du jour</h2>
+ <form id="bform" hidden><p id="bwon"></p><label for="pseudo">Votre pseudo (pas votre vrai nom). Il sera visible par tous avec votre temps.</label>
+  <input id="pseudo" maxlength="16" autocomplete="off" required><button id="bsend">Envoyer mon temps</button></form>
+ <p id="bmsg" role="status"></p><ol id="blist"></ol><button id="bclose">Fermer</button></div></div>
 <div id="home" role="dialog" aria-modal="true" aria-label="Accueil">
  <div class="box">
   <canvas id="logo" width="33" height="7" aria-label="Sand box"></canvas>
@@ -96,6 +109,7 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
    <button id="m-sand" class="mode"><b>Bac à sable</b><small>Jouez librement : toutes les matières, des scènes toutes prêtes.</small></button>
    <button id="m-obj" class="mode"><b>Découvertes <span id="mn"></span></b><small>Des objectifs à réussir un par un, avec une aide.</small></button>
    <button id="m-day" class="mode"><b>Défi du jour <span id="mday"></span></b><small>Un défi différent à relever.</small></button>
+   <button id="m-board">Classement du jour</button>
    <button id="m-about">À propos : comment jouer ?</button>
   </section>
   <section id="v-sand" hidden>
@@ -119,7 +133,7 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
 </div>
 <div id="app">
  <div id="stage">
-  <div id="obj" hidden><div><b id="otitle"></b><span id="ohint"></span></div><button id="ocard">Carte</button><button id="ohelp" aria-expanded="false">Aide</button><button id="oskip">Passer</button></div>
+  <div id="obj" hidden><div><b id="otitle"></b><span id="ohint"></span></div><button id="ocard">Carte</button><button id="orank">Classement</button><button id="ohelp" aria-expanded="false">Aide</button><button id="oskip">Passer</button></div>
   <div id="ofloat"><div id="osteps" hidden></div></div>
   <div id="wrap"><canvas id="c" aria-label="Zone de jeu"></canvas></div>
   <div id="toast" role="status"></div>
@@ -1194,7 +1208,7 @@ function view(name){for(const v of ['main','sand','about'])$('v-'+v).hidden=v!==
 function home(show){
   $('home').hidden=!show;
   if(!show)return;
-  $('card').hidden=true;
+  $('card').hidden=true;$('board').hidden=true;
   view('main');$('resume').hidden=!read('sb-save');
   const done=read('sb-obj')||{};$('mn').textContent=Object.keys(D).filter(k=>done[k]).length+' / '+Object.keys(D).length+' réussies';
   $('mday').textContent=read('sb-day')===today()?'✓':'';
@@ -1268,9 +1282,9 @@ let day=null,dayKey='',dayWon=false,dayDone={};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 function dayChallenge(){const d=new Date(),n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,28))/864e5);return DAILY[(n%DAILY.length+DAILY.length)%DAILY.length];}
 function startDay(){
-  day=dayChallenge();dayKey=today();dayWon=false;dayDone={};
+  ranked=false;rankTime=0;day=dayChallenge();dayKey=today();if(playedKey!==dayKey){playedKey=dayKey;dayPlayed=0;}dayWon=false;dayDone={};
   // le bandeau prend sa taille définitive avant de construire la scène
-  $('otitle').textContent='Défi du jour : '+day.title;$('ohint').textContent=Object.keys(day.goals).map(k=>E[ID[k]].name+' 0/'+day.goals[k]).join(' · ');
+  dayTitle();$('ohint').textContent=Object.keys(day.goals).map(k=>E[ID[k]].name+' 0/'+day.goals[k]).join(' · ');
   fit();clearAll();
   $('osteps').hidden=true;
   const ol=document.createElement('ol'),row=document.createElement('div');row.className='mats';
@@ -1282,12 +1296,14 @@ function dayProgress(){
   if(mode!=='day'||!day)return;
   const keys=Object.keys(day.goals),n=keys.map(k=>{let c=0;for(const v of G.t)if(v===ID[k]||v===ID[k+'liq'])c++;return c;});
   keys.forEach((k,i)=>{if(n[i]>=day.goals[k])dayDone[k]=1;}); // un gaz obtenu reste validé
-  if(keys.every(k=>dayDone[k])&&!dayWon){dayWon=true;store('sb-day',dayKey);say('Défi du jour réussi !');}
+  if(keys.every(k=>dayDone[k])&&!dayWon){dayWon=true;store('sb-day',dayKey);
+    if(ranked){rankTime=Math.max(1,Math.floor((Date.now()-rankStart)/1000));store('sb-time',{d:dayKey,t:rankTime});dayTitle();say('Réussi en '+clock(rankTime)+' !');showBoard();}
+    else say('Défi du jour réussi !');}
   $('ohint').textContent=dayWon?'Réussi ! À demain.':keys.map((k,i)=>E[ID[k]].name+' '+(dayDone[k]?'✓':n[i]+'/'+day.goals[k])).join(' · ');
 }
 function setMode(m){
   mode=m;const o=m==='obj',d=m==='day';
-  $('obj').hidden=!(o||d);$('ocard').hidden=!d;$('card').hidden=true;$('oskip').textContent=d?'Rejouer':'Passer';$('ohelp').hidden=$('oskip').hidden=false;
+  $('obj').hidden=!(o||d);helpLock();$('ocard').hidden=$('orank').hidden=!d;$('board').hidden=true;$('card').hidden=true;$('oskip').textContent=d?'Rejouer':'Passer';$('ohelp').hidden=$('oskip').hidden=false;
   const locked=d?dayChallenge().locked.split(' '):[];
   for(const b of document.querySelectorAll('[data-el]'))b.hidden=locked.includes(b.dataset.el);
   if(locked.includes(cur))cur='sable';
@@ -1367,14 +1383,93 @@ function showCard(){
   const c=dayChallenge().card;$('ocard').hidden=!c;if(!c)return;
   $('ctitle').textContent=c.title;
   $('ctext').replaceChildren(...c.text.map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));
+  const note=document.createElement('p');note.style.fontWeight='600';
+  note.textContent=ranked?'Votre tentative classée est en cours.':triedToday()?'Votre tentative classée du jour est déjà utilisée : vous jouez en entraînement.':'Une seule tentative classée par jour : le chrono part quand vous fermez cette carte. Recharger la page, rejouer ou revenir à l’accueil y met fin.';
+  $('ctext').append(note);$('cclose').textContent=ranked?'Continuer':triedToday()?'S’entraîner':'Lancer ma tentative classée';
   $('card').hidden=false;$('card').scrollTop=0;$('cclose').focus({preventScroll:true});
 }
-$('ocard').onclick=showCard;$('cclose').onclick=()=>$('card').hidden=true;
+// Défi du jour : l'aide se débloque après une minute de jeu (la lecture de la carte ne compte pas).
+// « Rejouer » ne la reverrouille pas.
+let dayPlayed=0,playedKey='';
+function helpLock(){
+  const b=$('ohelp'),left=mode==='day'?60-dayPlayed:0;
+  b.disabled=left>0;b.textContent=left>0?'Aide '+left+' s':'Aide';
+}
+setInterval(()=>{
+  if(mode!=='day'||!$('home').hidden||!$('card').hidden||document.hidden)return;
+  if(dayPlayed<60){dayPlayed++;helpLock();}
+},1000);
+// Classement : une seule tentative par jour. Elle part à la fermeture de la carte ;
+// recharger, rejouer ou revenir à l'accueil y met fin, et la suite est un entraînement.
+let ranked=false,rankStart=0,rankTime=0;
+const triedToday=()=>read('sb-try')===today();
+const clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function dayTitle(){
+  if(mode!=='day')return;
+  const t=rankTime||Math.floor((Date.now()-rankStart)/1000);
+  $('otitle').textContent=(ranked?'Classé '+clock(t):triedToday()?'Entraînement':'Défi du jour')+' : '+day.title;
+}
+setInterval(()=>{if(ranked&&!rankTime&&$('home').hidden)dayTitle();},250);
+// pendant la tentative classée, quitter ou recommencer demande un second toucher
+function sure(b,label){
+  if(!ranked||rankTime||b.dataset.sure){delete b.dataset.sure;return true;}
+  b.dataset.sure=1;const old=b.textContent;b.textContent=label;
+  setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=old;}},3000);
+  return false;
+}
+// Classement en ligne (Supabase). La clé « publishable » est faite pour être visible : les droits
+// sont limités côté base (lire, et ajouter un pseudo avec un temps).
+const SB='https://vziscuycdrfuicwcfmrb.supabase.co/rest/v1/scores',SBKEY='sb_publishable_x6KJOZ1cuavb-TY0DRDrsg_jTUiD0Un';
+const sbDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels'}).format(new Date());
+function sbFetch(query,opts={}){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+  return fetch(SB+query,{...opts,signal:c.signal,headers:{apikey:SBKEY,...opts.headers}}).finally(()=>clearTimeout(t));
+}
+// temps réussi aujourd'hui et pas encore envoyé
+const pending=()=>{const r=read('sb-time');return r&&r.d===today()&&!r.sent?r:null;};
+async function loadBoard(){
+  $('blist').replaceChildren();$('bmsg').textContent='Chargement…';
+  try{
+    const r=await sbFetch('?select=pseudo,temps&jour=eq.'+sbDay()+'&order=temps.asc,cree.asc&limit=20');
+    if(!r.ok)throw 0;
+    const rows=await r.json(),me=read('sb-pseudo');
+    $('bmsg').textContent=rows.length?'':'Personne n’est encore classé aujourd’hui.';
+    $('blist').replaceChildren(...rows.map((x,i)=>{
+      const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
+      a.textContent=(i+1)+'. '+x.pseudo;b.textContent=clock(x.temps);if(x.pseudo===me)li.className='me';li.append(a,b);return li;}));
+  }catch(e){$('bmsg').textContent='Classement indisponible. Vérifiez votre connexion et réessayez.';}
+}
+function showBoard(){
+  const p=pending();
+  $('bform').hidden=!p;
+  if(p){$('bwon').textContent='Votre temps : '+clock(p.t);$('pseudo').value=read('sb-pseudo')||'';$('bsend').disabled=false;}
+  $('board').hidden=false;loadBoard();
+}
+$('bform').onsubmit=async ev=>{
+  ev.preventDefault();
+  const p=pending(),name=$('pseudo').value.trim();
+  if(!p){$('bform').hidden=true;return;}
+  if(name.length<2){$('bmsg').textContent='Choisissez un pseudo d’au moins 2 caractères.';return;}
+  $('bsend').disabled=true;$('bmsg').textContent='Envoi…';
+  try{
+    const r=await sbFetch('',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({pseudo:name,temps:Math.min(36000,Math.max(5,p.t))})});
+    if(r.status===409){$('bmsg').textContent='Ce pseudo est déjà classé aujourd’hui. Choisissez-en un autre.';$('bsend').disabled=false;return;}
+    if(!r.ok)throw 0;
+    store('sb-pseudo',name);store('sb-time',{...p,sent:true});$('bform').hidden=true;loadBoard();
+  }catch(e){$('bmsg').textContent='Envoi impossible pour le moment. Votre temps est gardé, réessayez plus tard.';$('bsend').disabled=false;}
+};
+$('bclose').onclick=()=>$('board').hidden=true;
+$('m-board').onclick=$('orank').onclick=showBoard;
+$('ocard').onclick=showCard;$('cclose').onclick=()=>{
+  $('card').hidden=true;
+  if(!triedToday()){store('sb-try',today());ranked=true;rankStart=Date.now();rankTime=0;dayTitle();}
+};
 $('m-day').onclick=()=>{begin(startDay,'day');showCard();};
 $('m-about').onclick=()=>view('about');
 document.querySelectorAll('.ret').forEach(b=>b.onclick=()=>view('main'));
 $('ohelp').onclick=()=>{$('osteps').hidden=!$('osteps').hidden;$('ohelp').setAttribute('aria-expanded',!$('osteps').hidden);};
-$('oskip').onclick=()=>{if(mode==='day'){keep();startDay();return;}const left=ORDER.filter(k=>!G.found[k]);showGoal(left[(left.indexOf(goal)+1)%left.length]);};
+$('oskip').onclick=()=>{if(mode==='day'){if(!sure($('oskip'),'Abandonner ?'))return;keep();startDay();return;}const left=ORDER.filter(k=>!G.found[k]);showGoal(left[(left.indexOf(goal)+1)%left.length]);};
 $('disc').onclick=ev=>{const li=ev.target.closest('li[data-k]');if(li)showGoal(li.dataset.k);};
 $('oreset').onclick=()=>{
   const b=$('oreset');
@@ -1384,7 +1479,7 @@ $('oreset').onclick=()=>{
 cv.addEventListener('pointerdown',()=>{$('osteps').hidden=true;$('ohelp').setAttribute('aria-expanded','false');});
 $('play').onclick=()=>begin(clearAll);
 $('resume').onclick=()=>begin(()=>{const o=read('sb-save');if(o)restore(o);});
-$('back').onclick=()=>home(true);
+$('back').onclick=()=>{if(!sure($('back'),'Abandonner ?'))return;ranked=false;home(true);};
 $('clear').onclick=()=>{keep();clearAll();};
 $('undo').onclick=undo;
 $('save').onclick=()=>say(store('sb-save',snap())?'Monde sauvegardé':'Sauvegarde impossible ici');
