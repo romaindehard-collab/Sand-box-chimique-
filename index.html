@@ -49,6 +49,8 @@ select{width:100%}
 #info b{display:flex;align-items:center;gap:6px;font-size:14px}#info i{width:11px;height:11px}
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:6px 0}#info dt,#info small{color:var(--mute)}#info dd{margin:0}#info p{margin:4px 0}
 #app.full #side{display:none}
+#mini{display:none;position:absolute;right:8px;bottom:48px;width:36px;height:36px;padding:0;align-items:center;justify-content:center;background:#000a;color:#fff;border:1px solid #fff5;z-index:3}
+#app.compact #mini{bottom:8px}
 #bgs{margin:6px 0}#bgs>div{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 #bgs button,#bgs input{width:30px;height:30px;padding:0;border:2px solid var(--line);cursor:pointer}#bgs button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 #tabs{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 8px;padding-top:8px;border-top:2px solid var(--line)}
@@ -76,7 +78,7 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
 #mstrip button{flex-direction:column;justify-content:flex-start;gap:1px;padding:3px 1px;min-width:0;background:#14151b}
 #mstrip canvas{width:24px;height:24px;image-rendering:pixelated}
 #mstrip small{display:block;width:100%;height:2.3em;line-height:1.15;overflow:hidden;text-align:center;font-size:8px;color:#d6d8de}
-#count,#fps,#menu{display:none}#hud{gap:4px 8px;flex-wrap:nowrap}#probe{order:-1;flex:1 1 0;min-width:0;align-self:center}
+#count,#fps,#menu{display:none}#app.compact #toolrow,#app.compact #legend,#app.compact #hud,#app.compact #obj,#app.compact #ofloat{display:none}#mini{display:flex}#hud{gap:4px 8px;flex-wrap:nowrap}#probe{order:-1;flex:1 1 0;min-width:0;align-self:center}
 #side{display:none;position:fixed;left:0;right:0;bottom:0;width:auto;max-height:72vh;max-height:72dvh;z-index:5;border-color:var(--acc)}
 #app.sheet #side{display:block}
 #close{display:flex;width:100%;justify-content:center;margin-bottom:8px;position:sticky;top:0;border-color:var(--acc)}
@@ -97,7 +99,7 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
 <body>
 <div id="card" role="dialog" aria-modal="true" aria-labelledby="ctitle" hidden><div class="box"><h2 id="ctitle"></h2><div id="ctext"></div><button id="cclose">Relever le défi</button></div></div>
 <div id="board" role="dialog" aria-modal="true" aria-labelledby="btitle" hidden><div class="box">
- <h2 id="btitle">Classement du jour</h2>
+ <h2 id="btitle">Classement de la semaine</h2>
  <form id="bform" hidden><p id="bwon"></p><label for="pseudo">Votre pseudo (pas votre vrai nom). Il sera visible par tous avec votre temps.</label>
   <input id="pseudo" maxlength="16" autocomplete="off" required><button id="bsend">Envoyer mon temps</button></form>
  <p id="bmsg" role="status"></p><ol id="blist"></ol><button id="bclose">Fermer</button></div></div>
@@ -108,8 +110,8 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
   <section id="v-main">
    <button id="m-sand" class="mode"><b>Bac à sable</b><small>Jouez librement : toutes les matières, des scènes toutes prêtes.</small></button>
    <button id="m-obj" class="mode"><b>Découvertes <span id="mn"></span></b><small>Des objectifs à réussir un par un, avec une aide.</small></button>
-   <button id="m-day" class="mode"><b>Défi du jour <span id="mday"></span></b><small>Un défi différent à relever.</small></button>
-   <button id="m-board">Classement du jour</button>
+   <button id="m-day" class="mode"><b>Défi de la semaine <span id="mday"></span></b><small>Un défi différent à relever.</small></button>
+   <button id="m-board">Classement de la semaine</button>
    <button id="m-about">À propos : comment jouer ?</button>
   </section>
   <section id="v-sand" hidden>
@@ -125,7 +127,7 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
     <p><b>Jouer en 3 gestes.</b></p>
     <ol><li>Dans <b>Matières</b>, ouvrez une catégorie et touchez une icône.</li><li>Dessinez dans le cadre noir avec le doigt ou la souris.</li><li>Observez, puis mélangez, chauffez ou refroidissez.</li></ol>
     <p><b>Les outils.</b> Poser ajoute la matière, Gomme efface, Chauffer et Refroidir changent la température, Inspecter affiche la fiche d’un pixel, Annuler revient en arrière.</p>
-    <p><b>Un but ?</b> Le mode Découvertes propose un objectif à la fois ; le Défi du jour, une mission plus longue.</p>
+    <p><b>Un but ?</b> Le mode Découvertes propose un objectif à la fois ; le Défi de la semaine, une mission plus longue.</p>
    </div>
    <button class="ret">← Retour</button>
   </section>
@@ -137,6 +139,7 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
   <div id="ofloat"><div id="osteps" hidden></div></div>
   <div id="wrap"><canvas id="c" aria-label="Zone de jeu"></canvas></div>
   <div id="toast" role="status"></div>
+  <button id="mini" aria-label="Agrandir le jeu" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button>
   <div id="hud"><span id="count"></span><span id="fps"></span><span id="probe"></span><button id="hand" data-tool="pan">Déplacer</button><button id="menu">Agrandir</button><button id="back">Accueil</button></div>
  </div>
  <div id="dock"><div id="toolrow"><button id="opts" aria-expanded="false">☰ Menu</button></div><div id="legend" aria-label="Catégories"></div><div id="mstrip" aria-label="Matières"></div></div>
@@ -223,7 +226,7 @@ def('mercuresol','Mercure solide','#aab2c0','S',14200,.4,{t:-60,cond:1,melt:[-38
 def('aerogel','Aérogel','#bcd6f2','S',100,.02,{});
 def('poudre','Poudre à canon','#46434f','P',1000,.1,{});
 def('explosif','Explosif','#e0457b','S',1600,.1,{});
-def('uranium','Uranium','#5fae5a','S',19050,.1,{});
+def('uranium','Uranium naturel','#5fae5a','S',19050,.1,{});
 def('plutonium','Plutonium','#9a7bd0','S',19800,.1,{});
 def('graphite','Graphite','#3c3f46','S',2200,.1,{});
 def('bore','Bore (contrôle)','#8a5a44','S',2340,.1,{});
@@ -264,9 +267,41 @@ def('eteinte','Chaux éteinte','#e8e4d8','P',2200,.15,{hidden:1});
 
 const TH='c3h8liq .13 1.5,c4h10liq .13 1.4,vide .026 .05,sable .3 1.3,eau .6 4.18,glace 2.2 1.9,huile .15 1.7,bois .15 1,pierre 2 2.4,lave 1.5 2.8,feu .1 .05,fer 80 3.5,rouille .6 3.4,alu 205 2.4,sodium 140 1.2,sel 6 1.8,acide .5 3.5,calcaire 1.3 2.3,chaux .8 2.5,azote .14 1.6,h2 .18 .05,ch4 .034 2.2,c2h6 .021 1.75,c3h8 .018 1.67,c4h10 .016 1.7,co2 .017 .05,soude .65 3.9,cuivre 400 3.45,or 315 2.5,plomb 35 1.45,etain 67 1.65,mercure 8.3 1.9,pile 1 2,ampoule 1 2,terre .8 1.6,graine .2 1.2,plante .4 2.5,cuivreliq 160 3.9,orliq 105 2.6,plombliq 16 1.5,etainliq 30 1.7,aluliq 95 2.6,selfondu .5 2.2,mercuresol 14 1.9,aerogel .015 .2,roche 2 2.4,convd 2 2,convg 2 2,pistonh 2 2,pistond 2 2,pistong 2 2,ventih 2 2,ventid 2 2,ventig 2 2,pompe 2 2,robinet 2 2,trou 2 2,chaud 2 2,froid 2 2,tige 20 3,uranium 27 2.2,plutonium 6 2.7,graphite 120 1.6,bore 27 2.4,srcn 1 2,srcp 1 2,srcg 1 2,dechets 3 3,uraniumliq 10 3,puliq 5 3,poudre .2 1.2,explosif .3 1.6,o2 .026 .05,vapeur .025 .05,fumee .03 .05,saumure .6 4,soude .65 3.9,silice 1.5 2.5,verre 1 2.1,ferliq 35 5.7,cendre .1 .6,alumine 30 3.4,eteinte .7 2.5';
 for(const row of TH.split(',')){const [key,l,c]=row.split(' ');E[ID[key]].lam=+l;E[ID[key]].C=+c;}
+// Autres changements d'état. Chaque ligne : [nouvelle matière, parent, nom, couleur, type, masse vol., λ, C, T de départ]
+const DERIVED=[
+  ['ferg','fer','Fer vapeur','#d8c2b0','G',.22,.1,.05,2900],['alug','alu','Alu vapeur','#f1ece8','G',.12,.1,.05,2500],
+  ['cuivreg','cuivre','Cuivre vapeur','#e0a57a','G',.27,.1,.05,2600],['org','or','Or vapeur','#f6dc8a','G',.77,.1,.05,2890],
+  ['plombg','plomb','Plomb vapeur','#aab0c8','G',1.25,.1,.05,1780],['etaing','etain','Étain vapeur','#d5dfdc','G',.5,.1,.05,2630],
+  ['sodiumliq','sodium','Sodium fondu','#dcd6ff','L',930,80,1.2,120],['sodiumg','sodium','Sodium vapeur','#e6d27a','G',.24,.1,.05,900],
+  ['selg','sel','Sel vapeur','#f6ecdd','G',.4,.1,.05,1500],['mercureg','mercure','Mercure vapeur','#c9d0e0','G',3.9,.1,.05,380],
+  ['verreg','sable','Silice vapeur','#ffd9a0','G',.23,.1,.05,2970],['rouilleliq','rouille','Rouille fondue','#e0662a','L',4500,.6,3,1600],
+  ['chauxliq','chaux','Chaux fondue','#fff0c0','L',3000,.8,2.5,2650],['alumineliq','alumine','Alumine fondue','#fff6ff','L',3000,6,3,2100],
+  ['boreliq','bore','Bore fondu','#e0906a','L',2080,.5,2.5,2100],
+  ['azotesol','azote','Azote solide','#eefbff','S',1030,.2,1.5,-215],
+  ['h2liq','h2','Hydrogène liq.','#ffc4e4','L',71,.1,.7,-255],['h2sol','h2','Hydrogène solide','#ffe0f1','S',86,.2,.7,-262],
+  ['ch4liq','ch4','Méthane liq.','#b4f5dc','L',422,.2,1.5,-170],['ch4sol','ch4','Méthane solide','#d8fff0','S',500,.3,1.2,-190],
+  ['c2h6liq','c2h6','Éthane liq.','#d3f59a','L',544,.2,1.3,-100],['c2h6sol','c2h6','Éthane solide','#e8ffc4','S',650,.3,1.2,-190],
+  ['c3h8sol','c3h8','Propane solide','#ffd9b5','S',730,.3,1.2,-195],['c4h10sol','c4h10','Butane solide','#ffc0d4','S',760,.3,1.2,-145],
+  ['co2sol','co2','Neige carbonique','#f4f8ff','S',1560,.5,1.3,-90],
+  ['o2liq','o2','Oxygène liq.','#b8dcff','L',1141,.15,1.9,-190],['o2sol','o2','Oxygène solide','#d6ecff','S',1400,.3,1.5,-225]];
+for(const [key,,name,color,type,dens,lam,C,t] of DERIVED){def(key,name,color,type,dens,.1,{t,hidden:1});Object.assign(E[ID[key]],{lam,C});}
+def('u235','Uranium 235','#c4ee3a','S',19050,.1,{});
+def('u235liq','U 235 fondu','#eaff9a','L',17300,.1,{t:1300,hidden:1});
+for(const k of ['u235','u235liq']){const o=E[ID[k==='u235'?'uranium':'uraniumliq']];Object.assign(E[ID[k]],{lam:o.lam,C:o.C});}
+// matière -> [[température, devient, en chauffant ?, chaleur latente]]
+const PH={};
+function change(cold,T,hot,lat=30){(PH[cold]||=[]).push([T,hot,true,lat]);(PH[hot]||=[]).push([T,cold,false,lat]);}
+for(const [liq,T,gas] of [['ferliq',2862,'ferg'],['aluliq',2470,'alug'],['cuivreliq',2562,'cuivreg'],['orliq',2856,'org'],['plombliq',1749,'plombg'],['etainliq',2602,'etaing'],['sodiumliq',883,'sodiumg'],['selfondu',1465,'selg'],['mercure',357,'mercureg'],['silice',2950,'verreg']])change(liq,T,gas);
+change('sodium',98,'sodiumliq',15);change('rouille',1565,'rouilleliq');change('chaux',2600,'chauxliq');change('alumine',2072,'alumineliq');change('bore',2076,'boreliq');
+change('azotesol',-210,'azote',8);change('h2sol',-259,'h2liq',5);change('h2liq',-253,'h2',8);
+change('ch4sol',-182,'ch4liq',10);change('ch4liq',-162,'ch4',20);change('c2h6sol',-183,'c2h6liq',10);change('c2h6liq',-89,'c2h6',25);
+change('c3h8sol',-188,'c3h8liq',10);change('c4h10sol',-138,'c4h10liq',10);change('co2sol',-78,'co2',20);
+change('o2sol',-219,'o2liq',8);change('o2liq',-183,'o2',20);
+const FUEL_LIQ=['h2liq','ch4liq','c2h6liq']; // ces liquides froids brûlent aussi au contact d'une flamme
+
 // chaleur latente, exprimée en « degrés équivalents » (réduite pour le temps de jeu)
 const LAT={alu:130,cuivre:160,or:95,plomb:50,etain:78,sel:175,mercure:20,fer:165};
-for(const [solid,liq,b,l] of [['uranium','uraniumliq',1132,40],['plutonium','puliq',640,15]]){E[ID[solid]].melt=[b,liq,l];E[ID[liq]].freeze=[b,solid,l];}
+for(const [solid,liq,b,l] of [['uranium','uraniumliq',1132,40],['plutonium','puliq',640,15],['u235','u235liq',1132,40]]){E[ID[solid]].melt=[b,liq,l];E[ID[liq]].freeze=[b,solid,l];}
 for(const [a,b] of [['cuivre',1085],['or',1064],['plomb',327],['etain',232],['alu',660],['sel',801],['mercure',-39]]){
   const solid=a==='mercure'?'mercuresol':a,liq=a==='mercure'?'mercure':a==='sel'?'selfondu':a+'liq';
   E[ID[solid]].melt=[b,liq,LAT[a]];E[ID[liq]].freeze=[b,solid,LAT[a]];
@@ -353,7 +388,7 @@ function emit(x,y,type,slow){
 }
 function fission(i){
   const x=i%G.w,y=i/G.w|0;find('fission');
-  G.T[i]=Math.min(3000,G.T[i]+55);
+  const k=G.t[i];G.T[i]=Math.min(3000,G.T[i]+(k===ID.u235||k===ID.u235liq?250:55)); // l'235 chauffe nettement plus
   for(let n=Math.random()<.5?3:2;n>0;n--)emit(x,y,'n'); // 2 à 3 neutrons rapides
   if(Math.random()<.5)emit(x,y,'g');
   if(Math.random()<.012)set(i,'dechets',G.T[i]);
@@ -374,11 +409,13 @@ function hit(q,i){ // vrai si la particule est arrêtée
     if(!q.slow&&r<.45){if(r<.1)emit(i%G.w,i/G.w|0,'p');bounce(true);G.T[i]+=2;find('moderation');}
     return false;
   case 'graphite':if(!q.slow&&r<.3){bounce(true);find('moderation');}else if(q.slow&&r<.05)bounce(true);return false;
-  case 'bore':if(r<.85){G.T[i]+=2;find('absorption');return true;}return false;
+  case 'boreliq':case 'bore':if(r<.85){G.T[i]+=2;find('absorption');return true;}return false;
   case 'uranium':case 'uraniumliq':
-    if(r<(q.slow?.14:.008)){fission(i);return true;}
-    if(!q.slow&&r<.012){set(i,'plutonium',G.T[i]);find('plutonium');return true;}
+    // surtout de l'238 : fissionne peu, capture parfois et devient du plutonium
+    if(r<(q.slow?.05:.006)){fission(i);return true;}
+    if(r<(q.slow?.058:.012)){set(i,'plutonium',G.T[i]);find('plutonium');return true;}
     return false;
+  case 'u235':case 'u235liq':if(r<(q.slow?.35:.03)){fission(i);return true;}return false;
   case 'plutonium':case 'puliq':if(r<(q.slow?.2:.05)){fission(i);return true;}return false;
   }
   if(E[id].type!=='G'&&r<.06)bounce(q.slow);
@@ -475,13 +512,19 @@ function react(i){
   const k=E[G.t[i]].key,T=G.T[i],r=Math.random();
   const e=E[G.t[i]];
   if(machine(i,k))return;
+  if(PH[k]){
+    if(FUEL_LIQ.includes(k)&&around(i).some(j=>G.t[j]===ID.feu)&&Math.random()<.3){set(i,'feu',1500);return;}
+    for(const [at,to,up,lat] of PH[k])if(phase(i,at,lat,up)){set(i,to,at);return;}
+  }
+  // la chaux éteinte se décompose : Ca(OH)₂ → CaO + vapeur d'eau
+  if(k==='eteinte'&&G.T[i]>580&&Math.random()<.02){const a=around(i).find(j=>G.t[j]===0);set(i,'chaux',G.T[i]);if(a!==undefined)set(a,'vapeur',300);return;}
   if(e.melt&&phase(i,e.melt[0],e.melt[2],true)){if(k==='sel')find('selfondu');else if(k!=='mercuresol')find('metal');set(i,e.melt[1],e.melt[0]);return;}
   if(e.freeze&&phase(i,e.freeze[0],e.freeze[2],false)){set(i,e.freeze[1],e.freeze[0]);return;}
   switch(k){
   case 'srcn':if(r<.03)emit(i%G.w,i/G.w|0,'n');break;
   case 'srcp':if(r<.03)emit(i%G.w,i/G.w|0,'p');break;
   case 'srcg':if(r<.03)emit(i%G.w,i/G.w|0,'g');break;
-  case 'uranium':case 'uraniumliq':if(r<.00004)emit(i%G.w,i/G.w|0,'n');break;
+  case 'uranium':case 'uraniumliq':case 'u235':case 'u235liq':if(r<.00004)emit(i%G.w,i/G.w|0,'n');break;
   case 'plutonium':case 'puliq':if(r<.0004)emit(i%G.w,i/G.w|0,r<.0002?'n':'g');break;
   case 'dechets':if(r<.002){emit(i%G.w,i/G.w|0,'g');G.T[i]+=4;}break; // chaleur résiduelle
   case 'poudre':case 'explosif':
@@ -567,7 +610,7 @@ function react(i){
     else if(has(i,'co2')!==undefined||has(i,'azote')!==undefined)set(i,'vide',60);
     break;}
   case 'fumee':if(G.life[i]--<=1)set(i,'vide');break;
-  case 'sodium':{
+  case 'sodium':case 'sodiumliq':{
     const w=has(i,'eau')??has(i,'saumure');
     if(w!==undefined&&r<.25){find('soude');set(i,'soude',Math.min(T+120,400));set(w,'h2',r<.08?700:200);G.T[i]+=200;}
     break;}
@@ -589,7 +632,7 @@ function react(i){
     if(T>825&&r<.02){const a=around(i).find(j=>G.t[j]===0);find('chauxvive');set(i,'chaux',T-100);if(a!==undefined)set(a,'co2',300);}
     break;
   case 'chaux':{const w=has(i,'eau');if(w!==undefined&&r<.1){find('chaux');set(i,'eteinte',250);set(w,'vapeur',120);}break;}
-  case 'azote':if(T>-195&&r<.008)set(i,'vide',-150);else if(r<.03)G.T[i]=-196;break;
+  case 'azote':if(T>-195&&r<.008)set(i,'vide',-150);else if(r<.03&&T>-205)G.T[i]=-196;break;
   }
 }
 
@@ -703,7 +746,7 @@ function heat(){
   }
 }
 // Solides mobiles : un bloc d'un seul tenant tombe, coule ou flotte. La pierre et les machines sont fixes.
-const FALL='bois glace plante fer cuivre or plomb etain verre aerogel uranium plutonium graphite bore explosif pile ampoule dechets roche mercuresol';
+const FALL='azotesol h2sol ch4sol c2h6sol c3h8sol c4h10sol co2sol o2sol bois glace plante fer cuivre or plomb etain verre aerogel uranium u235 plutonium graphite bore explosif pile ampoule dechets roche mercuresol';
 let FIXED,MOB,DENS,seen,queue,stamp=0;
 function bodies(){
   if(!MOB){
@@ -865,6 +908,8 @@ function scene(name){
   if(name==='reacteur'){
     box(.14,.45,.17,.94,'pierre');box(.83,.45,.86,.94,'pierre');box(.17,.52,.83,.94,'eau');
     for(const x of [.28,.36,.44,.52,.60,.68]){box(x,.60,x+.025,.94,'uranium');}
+    // le combustible contient un peu plus d'uranium 235 que le minerai
+    const U=ID.uranium;for(let i=0;i<G.t.length;i++)if(G.t[i]===U&&Math.random()<.2)set(i,'u235');
     for(const x of [.245,.325,.405,.485,.565,.645,.725]){box(x,.56,x+.022,.94,'bore');}
     box(.48,.91,.52,.94,'srcn');
     return;
@@ -893,7 +938,7 @@ function scene(name){
 // Fiches : [formule, masse volumique, fusion, ébullition, réactions simulées]
 const F={
  vide:['≈ 78 % N₂, 21 % O₂','1,2 kg/m³','—','—','Son oxygène permet la combustion et la rouille.'],
- sable:['SiO₂','≈ 1600 kg/m³ en tas','1713 °C','≈ 2950 °C *','Fondu puis refroidi : verre.'],
+ sable:['SiO₂','≈ 1600 kg/m³ en tas','1713 °C','≈ 2950 °C','Fondu puis refroidi : verre.'],
  eau:['H₂O','1000 kg/m³','0 °C','100 °C','Dissout le sel. Na → soude + H₂. CaO → Ca(OH)₂.'],
  glace:['H₂O solide','917 kg/m³','0 °C','—','Redevient de l’eau au-dessus de 0 °C.'],
  huile:['mélange d’hydrocarbures','≈ 850 kg/m³','—','—','Brûle dès ≈ 250 °C avec de l’air.'],
@@ -901,63 +946,65 @@ const F={
  pierre:['basalte (silicates)','2900 kg/m³','≈ 1200 °C','—','Fond en lave.'],
  lave:['silicates fondus','≈ 2700 kg/m³','—','—','Se solidifie en pierre sous 900 °C.'],
  feu:['gaz chauds qui émettent de la lumière','< air','—','—','Enflamme bois, huile, H₂. Étouffé par eau, CO₂, azote.'],
- fer:['Fe','7874 kg/m³','1538 °C','2862 °C *','Eau + air → rouille. Fe + 2 HCl → FeCl₂ + H₂.'],
- rouille:['Fe₂O₃ (simplifié)','≈ 5240 kg/m³','≈ 1565 °C *','—','Thermite : 2 Al + Fe₂O₃ → Al₂O₃ + 2 Fe. Dissoute par HCl.'],
- alu:['Al','2700 kg/m³','660 °C','2470 °C *','Thermite avec la rouille (dès 640 °C dans le jeu).'],
- sodium:['Na','970 kg/m³','98 °C *','883 °C *','2 Na + 2 H₂O → 2 NaOH + H₂ + chaleur.'],
- sel:['NaCl','2160 kg/m³','801 °C','1465 °C *','Se dissout dans l’eau : eau salée.'],
+ fer:['Fe','7874 kg/m³','1538 °C','2862 °C','Eau + air → rouille. Fe + 2 HCl → FeCl₂ + H₂.'],
+ rouille:['Fe₂O₃ (simplifié)','≈ 5240 kg/m³','≈ 1565 °C','—','Thermite : 2 Al + Fe₂O₃ → Al₂O₃ + 2 Fe. Dissoute par HCl.'],
+ alu:['Al','2700 kg/m³','660 °C','2470 °C','Thermite avec la rouille (dès 640 °C dans le jeu).'],
+ sodium:['Na','970 kg/m³','98 °C','883 °C','2 Na + 2 H₂O → 2 NaOH + H₂ + chaleur.'],
+ sel:['NaCl','2160 kg/m³','801 °C','1465 °C','Se dissout dans l’eau : eau salée.'],
  acide:['HCl dissous dans l’eau','≈ 1180 kg/m³','—','≈ 110 °C','HCl + NaOH → NaCl + H₂O. Attaque Fe, Na, calcaire, rouille.'],
  calcaire:['CaCO₃','2700 kg/m³','se décompose','825 °C : CaO + CO₂','Avec HCl : dégage du CO₂.'],
- chaux:['CaO','≈ 3340 kg/m³','≈ 2600 °C *','—','CaO + H₂O → Ca(OH)₂ + chaleur.'],
- azote:['N₂ liquide','808 kg/m³','−210 °C *','−196 °C','Refroidit fortement, étouffe le feu.'],
- h2:['H₂','0,09 kg/m³','−259 °C *','−253 °C *','2 H₂ + O₂ → 2 H₂O. S’enflamme vers 500 °C dans le jeu (réel ≈ 585 °C).'],
- ch4:['CH₄','0,66 kg/m³','−182 °C *','−162 °C *','Gaz naturel. Une décharge électrique peut souder ses molécules en chaînes plus longues.'],
- c2h6:['C₂H₆','1,26 kg/m³','−183 °C *','−89 °C *','Deux carbones. Intermédiaire entre méthane et propane.'],
- c3h8:['C₃H₈','1,88 kg/m³','−188 °C *','−42 °C *','Trois carbones, plus lourd que l’air : il s’accumule au sol.'],
- c3h8liq:['C₃H₈ liquide','≈ 581 kg/m³','−188 °C *','−42 °C','Propane refroidi sous −42 °C. Il rebout dès qu’il se réchauffe.'],
- c4h10liq:['C₄H₁₀ liquide','≈ 601 kg/m³','−138 °C *','−1 °C','Butane refroidi sous −1 °C. Il rebout dès qu’il se réchauffe.'],
- c4h10:['C₄H₁₀','2,5 kg/m³','−138 °C *','−1 °C *','Quatre carbones : le gaz des briquets.'],
- co2:['CO₂','1,98 kg/m³','sublime à −78 °C *','—','Étouffe le feu.'],
+ chaux:['CaO','≈ 3340 kg/m³','≈ 2600 °C','—','CaO + H₂O → Ca(OH)₂ + chaleur.'],
+ azote:['N₂ liquide','808 kg/m³','−210 °C','−196 °C','Refroidit fortement, étouffe le feu.'],
+ h2:['H₂','0,09 kg/m³','−259 °C','−253 °C','2 H₂ + O₂ → 2 H₂O. S’enflamme vers 500 °C dans le jeu (réel ≈ 585 °C).'],
+ ch4:['CH₄','0,66 kg/m³','−182 °C','−162 °C','Gaz naturel. Une décharge électrique peut souder ses molécules en chaînes plus longues.'],
+ c2h6:['C₂H₆','1,26 kg/m³','−183 °C','−89 °C','Deux carbones. Intermédiaire entre méthane et propane.'],
+ c3h8:['C₃H₈','1,88 kg/m³','−188 °C','−42 °C','Trois carbones, plus lourd que l’air : il s’accumule au sol.'],
+ c3h8liq:['C₃H₈ liquide','≈ 581 kg/m³','−188 °C','−42 °C','Propane refroidi sous −42 °C. Il rebout dès qu’il se réchauffe.'],
+ c4h10liq:['C₄H₁₀ liquide','≈ 601 kg/m³','−138 °C','−1 °C','Butane refroidi sous −1 °C. Il rebout dès qu’il se réchauffe.'],
+ c4h10:['C₄H₁₀','2,5 kg/m³','−138 °C','−1 °C','Quatre carbones : le gaz des briquets.'],
+ co2:['CO₂','1,98 kg/m³','sublime à −78 °C','—','Étouffe le feu.'],
  vapeur:['H₂O gazeuse','≈ 0,6 kg/m³','—','—','Se condense en eau sous 100 °C.'],
  fumee:['gaz et suie','variable','—','—','Se disperse.'],
  saumure:['NaCl dissous dans l’eau','jusqu’à 1200 kg/m³','−2 à −21 °C','≈ 104 °C','Accélère la rouille. Bouillie : laisse parfois du sel.'],
  soude:['NaOH dissous dans l’eau','≈ 1100 kg/m³','—','—','Conduit le courant : sépare l’eau en H₂ et O₂. Neutralisée par HCl.'],
  silice:['SiO₂ fondu','≈ 2400 kg/m³','—','—','Refroidi sous 1400 °C : verre.'],
  verre:['SiO₂ amorphe','≈ 2500 kg/m³','ramollit progressivement','—','Refond au-dessus de 1500 °C.'],
- ferliq:['Fe liquide','≈ 7000 kg/m³','1538 °C','2862 °C *','Se solidifie en refroidissant.'],
+ ferliq:['Fe liquide','≈ 7000 kg/m³','1538 °C','2862 °C','Se solidifie en refroidissant.'],
  cendre:['oxydes et carbonates minéraux','≈ 700 kg/m³','—','—','Résidu de combustion.'],
- alumine:['Al₂O₃','3950 kg/m³','2072 °C *','—','Produit de la thermite.'],
- eteinte:['Ca(OH)₂','≈ 2200 kg/m³','se décompose *','—','Produit de la chaux vive et de l’eau.'],
- cuivre:['Cu','8960 kg/m³','1085 °C','2562 °C *','Très bon conducteur : chauffe peu avec le courant.'],
- or:['Au','19 300 kg/m³','1064 °C','2856 °C *','Ne rouille pas. Conducteur.'],
- plomb:['Pb','11 340 kg/m³','327 °C','1749 °C *','Conducteur médiocre : chauffe avec le courant.'],
- etain:['Sn','7300 kg/m³','232 °C','2602 °C *','Fond facilement. Conducteur.'],
- mercure:['Hg','13 534 kg/m³','−39 °C','357 °C *','Métal liquide à 20 °C. Conducteur.'],
+ alumine:['Al₂O₃','3950 kg/m³','2072 °C','—','Produit de la thermite.'],
+ eteinte:['Ca(OH)₂','≈ 2200 kg/m³','se décompose vers 580 °C','—','Produit de la chaux vive et de l’eau.'],
+ cuivre:['Cu','8960 kg/m³','1085 °C','2562 °C','Très bon conducteur : chauffe peu avec le courant.'],
+ or:['Au','19 300 kg/m³','1064 °C','2856 °C','Ne rouille pas. Conducteur.'],
+ plomb:['Pb','11 340 kg/m³','327 °C','1749 °C','Conducteur médiocre : chauffe avec le courant.'],
+ etain:['Sn','7300 kg/m³','232 °C','2602 °C','Fond facilement. Conducteur.'],
+ mercure:['Hg','13 534 kg/m³','−39 °C','357 °C','Métal liquide à 20 °C. Conducteur.'],
  pile:['source de courant (simplifiée)','—','—','—','Envoie des impulsions dans les conducteurs qui la touchent.'],
  ampoule:['verre + filament (simplifiée)','—','—','—','S’allume tout entière dès qu’un conducteur sous tension la touche.'],
  terre:['minéraux et matière organique','≈ 1300 kg/m³','—','—','Support pour les graines.'],
  graine:['matière vivante','≈ 1100 kg/m³','—','—','Germe sur de la terre, du sable ou de la cendre, avec de l’eau, entre 5 et 60 °C.'],
  plante:['surtout eau et cellulose','≈ 700 kg/m³','—','—','Pousse en buvant l’eau. Brûle. Meurt sous −5 °C.'],
- cuivreliq:['Cu liquide','≈ 8000 kg/m³','1085 °C','2562 °C *','Se solidifie en refroidissant.'],
- orliq:['Au liquide','≈ 17 300 kg/m³','1064 °C','2856 °C *','Se solidifie en refroidissant.'],
- plombliq:['Pb liquide','≈ 10 700 kg/m³','327 °C','1749 °C *','Se solidifie en refroidissant.'],
- etainliq:['Sn liquide','≈ 6990 kg/m³','232 °C','2602 °C *','Se solidifie en refroidissant.'],
- aluliq:['Al liquide','≈ 2380 kg/m³','660 °C','2470 °C *','Se solidifie en refroidissant.'],
- selfondu:['NaCl liquide','≈ 1550 kg/m³','801 °C','1465 °C *','Conduit le courant, contrairement au sel solide.'],
+ cuivreliq:['Cu liquide','≈ 8000 kg/m³','1085 °C','2562 °C','Se solidifie en refroidissant.'],
+ orliq:['Au liquide','≈ 17 300 kg/m³','1064 °C','2856 °C','Se solidifie en refroidissant.'],
+ plombliq:['Pb liquide','≈ 10 700 kg/m³','327 °C','1749 °C','Se solidifie en refroidissant.'],
+ etainliq:['Sn liquide','≈ 6990 kg/m³','232 °C','2602 °C','Se solidifie en refroidissant.'],
+ aluliq:['Al liquide','≈ 2380 kg/m³','660 °C','2470 °C','Se solidifie en refroidissant.'],
+ selfondu:['NaCl liquide','≈ 1550 kg/m³','801 °C','1465 °C','Conduit le courant, contrairement au sel solide.'],
  mercuresol:['Hg solide','≈ 14 200 kg/m³','−39 °C','—','Fond au-dessus de −39 °C.'],
  aerogel:['SiO₂ très poreux','≈ 100 kg/m³','≈ 1200 °C (devient dense)','—','L’un des meilleurs isolants solides : surtout de l’air piégé dans des pores minuscules.'],
  poudre:['non précisée (matière de jeu)','≈ 1000 kg/m³','—','—','Explose au contact du feu, de la lave ou au-delà de 300 °C.'],
  explosif:['non précisée (matière de jeu)','≈ 1600 kg/m³','—','—','Plus puissant que la poudre. Explose au feu ou au-delà de 450 °C.'],
- uranium:['U','19 050 kg/m³','1132 °C','4131 °C *','Un neutron lent peut le fissionner (surtout l’isotope 235) : chaleur, 2 à 3 neutrons. L’isotope 238 peut donner du plutonium.'],
- plutonium:['Pu','≈ 19 800 kg/m³','640 °C','3228 °C *','Fissile. Émet spontanément un peu de rayonnement.'],
- graphite:['C','≈ 2200 kg/m³','sublime vers 3600 °C *','—','Modérateur : ralentit les neutrons en les absorbant très peu.'],
- bore:['B','2340 kg/m³','≈ 2076 °C *','—','Absorbe les neutrons : sert à freiner ou arrêter la réaction.'],
+ uranium:['U','19 050 kg/m³','1132 °C','4131 °C (au-delà du maximum du jeu)','Environ 99,3 % d’isotope 238 et 0,7 % de 235 : fissionne peu. L’238 capture des neutrons et devient du plutonium.'],
+ u235:['²³⁵U','≈ 19 050 kg/m³','1132 °C','4131 °C (au-delà du maximum du jeu)','Un neutron lent le fissionne facilement : chaleur, 2 à 3 neutrons rapides, réaction en chaîne.'],
+ u235liq:['²³⁵U liquide','≈ 17 300 kg/m³','1132 °C','4131 °C (au-delà du maximum du jeu)','Combustible en fusion.'],
+ plutonium:['Pu','≈ 19 800 kg/m³','640 °C','3228 °C (au-delà du maximum du jeu)','Fissile. Émet spontanément un peu de rayonnement.'],
+ graphite:['C','≈ 2200 kg/m³','sublime vers 3600 °C (au-delà du maximum du jeu)','—','Modérateur : ralentit les neutrons en les absorbant très peu.'],
+ bore:['B','2340 kg/m³','≈ 2076 °C','—','Absorbe les neutrons : sert à freiner ou arrêter la réaction.'],
  srcn:['source simplifiée','—','—','—','Émet des neutrons rapides (points blancs, bleus une fois ralentis).'],
  srcp:['source simplifiée','—','—','—','Émet des protons (points rouges), arrêtés très vite par la matière.'],
  srcg:['source simplifiée','—','—','—','Émet des photons gamma (points verts). Le plomb les arrête bien.'],
  dechets:['noyaux issus de la fission','—','—','—','Restent radioactifs et continuent de chauffer.'],
- uraniumliq:['U liquide','≈ 17 300 kg/m³','1132 °C','4131 °C *','Cœur en fusion.'],
- puliq:['Pu liquide','≈ 16 600 kg/m³','640 °C','3228 °C *','Se solidifie en refroidissant.'],
+ uraniumliq:['U liquide','≈ 17 300 kg/m³','1132 °C','4131 °C (au-delà du maximum du jeu)','Cœur en fusion.'],
+ puliq:['Pu liquide','≈ 16 600 kg/m³','640 °C','3228 °C (au-delà du maximum du jeu)','Se solidifie en refroidissant.'],
  convd:['machine (simplifiée)','—','—','—','Entraîne vers la droite ce qui repose dessus.'],
  convg:['machine (simplifiée)','—','—','—','Entraîne vers la gauche ce qui repose dessus.'],
  pistonh:['machine (simplifiée)','—','—','—','Pousse vers le haut quand le courant arrive : touchez-le avec une pile ou un fil relié à une pile. Pousse aussi les blocs mobiles, mais pas la pierre ni les machines.'],
@@ -973,7 +1020,7 @@ const F={
  froid:['machine (simplifiée)','—','—','—','Reste à −60 °C.'],
  tige:['machine (simplifiée)','—','—','—','Partie mobile d’un piston.'],
  roche:['basalte (silicates)','2900 kg/m³','≈ 1200 °C','—','Lave refroidie. Tombe si rien ne la retient.'],
- o2:['O₂','1,3 kg/m³','−219 °C *','−183 °C *','Produit par électrolyse, se mélange à l’air.']
+ o2:['O₂','1,3 kg/m³','−219 °C','−183 °C','Produit par électrolyse, se mélange à l’air.']
 };
 // Carnet de découvertes : [titre, indice]
 const D={
@@ -1059,7 +1106,7 @@ function apply(x,y){
     if(dx*dx+dy*dy>r*r-r*.5||X<0||Y<0||X>=G.w||Y>=G.h)continue;
     const i=X+Y*G.w;
     if(tool==='heat')G.T[i]=Math.min(3000,G.T[i]+flame);
-    else if(tool==='cool')G.T[i]=Math.max(-220,G.T[i]-20);
+    else if(tool==='cool')G.T[i]=Math.max(-270,G.T[i]-20);
     else if(tool==='erase')set(i,'vide',20);
     else{
       const e=E[ID[cur]];
@@ -1077,11 +1124,16 @@ cv.onpointermove=ev=>{
   pointer=pos(ev);};
 cv.onpointerup=cv.onpointercancel=()=>{down=false;};
 
+// fiches des nouvelles formes, déduites de la matière d'origine
+for(const [key,parent,name,,type,dens] of DERIVED){
+  const p=F[parent],form=type==='G'?'vapeur':type==='L'?'liquide':'solide';
+  F[key]=[p[0]+' '+form,'≈ '+String(dens).replace('.',',')+' kg/m³',p[2],p[3],name+' : la même matière à l’état '+form+'. Elle change de nouveau d’état si la température change.'];
+}
+F.sodiumliq[4]+=' Réagit encore avec l’eau.';
 function fiche(key){
   const e=E[ID[key]],f=F[key],etat={S:'solide',P:'poudre',L:'liquide',G:'gaz'}[e.type];
   const rows=[['Formule',f[0]],['État',key==='vide'||key==='feu'||key==='fumee'?'gaz':etat],['Masse vol.',f[1]],['Fusion',f[2]],['Ébullition',f[3]],['Conductivité',String(e.lam).replace('.',',')+' W/m·K'],['Capacité',String(e.C).replace('.',',')+' MJ/m³·K']].filter(x=>!(x[0]==='Capacité'&&e.type==='G'));
-  $('info').innerHTML='<b><i style="background:'+e.color+'"></i>'+e.name+'</b><dl>'+rows.map(x=>'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>').join('')+'</dl><p>'+f[4]+'</p>'+
-    (f.join('').includes('*')?'<small>* valeur réelle, pas encore simulée</small>':'');
+  $('info').innerHTML='<b><i style="background:'+e.color+'"></i>'+e.name+'</b><dl>'+rows.map(x=>'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>').join('')+'</dl><p>'+f[4]+'</p>';
 }
 function inspect(){const i=pointer.x+pointer.y*G.w;if(i>=0&&i<G.t.length){sheet=E[G.t[i]].key;fiche(sheet);tab('mat');if(phone.matches)panel(true);}}
 function ui(){
@@ -1094,9 +1146,9 @@ function ui(){
 const CATS={'Poudres':'sable sel rouille alu sodium calcaire chaux terre graine','Liquides':'eau huile acide soude mercure azote lave',
  'Solides':'aerogel pierre bois glace fer cuivre or plomb etain','Gaz et énergie':'feu poudre explosif h2 ch4 c2h6 c3h8 c4h10 co2 pile ampoule',
  'Machines':'convd convg pistonh pistond pistong ventih ventid ventig pompe robinet trou chaud froid',
- 'Nucléaire':'uranium plutonium graphite bore srcn srcp srcg'};
+ 'Nucléaire':'uranium u235 plutonium graphite bore srcn srcp srcg'};
 // Icônes en pixel art 16×16, dessinées par code : la forme dit l'état, le symbole dit l'élément
-const FONT={'1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001',A:'010101111101101',B:'110101110101110',C:'111100100100111',E:'111100110100111',F:'111100110100100',G:'111100101101111',H:'101101111101101',L:'100100100100111',N:'110101101101101',O:'111101101101111',P:'111101111100100',S:'111100111001111',U:'101101101101111','2':'111001111100111'};
+const FONT={'5':'111100111001111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001',A:'010101111101101',B:'110101110101110',C:'111100100100111',E:'111100110100111',F:'111100110100100',G:'111100101101111',H:'101101111101101',L:'100100100100111',N:'110101101101101',O:'111101101101111',P:'111101111100100',S:'111100111001111',U:'101101101101111','2':'111001111100111'};
 function icon(key){
   const cv=document.createElement('canvas');cv.width=cv.height=16;
   const x=cv.getContext('2d'),col=E[ID[key]].color;
@@ -1142,13 +1194,13 @@ function icon(key){
   else if(key==='ch4'||key==='c2h6'||key==='c3h8'||key==='c4h10'){cloud(col);text({ch4:'C1',c2h6:'C2',c3h8:'C3',c4h10:'C4'}[key],9);}
   else if(key==='pile'){R('#aaa',6,1,4,2);R(col,4,3,8,12);R('#333',4,9,8,6);R('#fff',7,4,2,4);R('#fff',6,5,4,2);R('#fff',6,11,4,1);}
   else if(key==='ampoule'){shape('#ffe96a',[[5,6],[4,8],[3,10],[3,10],[3,10],[4,8],[5,6]],2);R('#888',6,9,4,5);R('#555',6,11,4,1);R('#c87000',6,5,1,3);R('#c87000',9,5,1,3);R('#c87000',7,4,2,1);}
-  else if(key==='uranium'||key==='plutonium'){ // trèfle radioactif au-dessus du symbole
+  else if(key==='uranium'||key==='u235'||key==='plutonium'){ // trèfle radioactif au-dessus du symbole
     for(let a=0;a<11;a++)for(let b=0;b<10;b++){
       const dx=a-5,dy=b-4.5,d=Math.hypot(dx,dy);if(d>5.2)continue;
       const blade=d>1.7&&d<4.6&&Math.floor((Math.atan2(dy,dx)*180/Math.PI+120+360)/60)%2===0;
       R(blade||d<1?'#111':'#ffd23a',a+3,b);
     }
-    text(key==='uranium'?'U':'PU',11,col);}
+    text(key==='uranium'?'U':key==='u235'?'235':'PU',11,col);}
   else if(key==='graphite'){block(col);text('C',6);}
   else if(key==='bore'){R(col,3,1,4,14);R(col,9,1,4,14);R('#ffffff44',3,1,1,14);R('#ffffff44',9,1,1,14);text('B',5);}
   else if(key.startsWith('src')){ // émetteur avec rayons, lettre de la particule dessous
@@ -1186,7 +1238,7 @@ for(const [title,keys] of Object.entries(CATS)){
 const phone=matchMedia('(max-width:760px)');
 function panel(open){$('app').classList.toggle('sheet',open);$('opts').setAttribute('aria-expanded',open);}
 function arrange(){
-  panel(false);
+  panel(false);$('app').classList.remove('compact');
   if(phone.matches){$('toolrow').append($('tools'));$('app').classList.remove('full');$('menu').textContent='Agrandir';}
   else $('side').insertBefore($('tools'),$('close').nextSibling);
 }
@@ -1211,7 +1263,7 @@ function home(show){
   $('card').hidden=true;$('board').hidden=true;
   view('main');$('resume').hidden=!read('sb-save');
   const done=read('sb-obj')||{};$('mn').textContent=Object.keys(D).filter(k=>done[k]).length+' / '+Object.keys(D).length+' réussies';
-  $('mday').textContent=read('sb-day')===today()?'✓':'';
+  $('mday').textContent=read('sb-day')===week()?'✓':'';
   $('m-sand').focus();
 }
 // Aide de chaque objectif : matières utiles et étapes
@@ -1242,8 +1294,8 @@ const AIDE={
  thermite:['rouille alu feu','Mélangez rouille et aluminium (un peu de l’un, un peu de l’autre).|Chauffez fort le mélange ou mettez-y le feu.'],
  moderation:['srcn eau','Versez de l’eau.|Placez une source de neutrons contre l’eau.'],
  absorption:['srcn bore','Posez une source de neutrons.|Entourez-la de bore.'],
- fission:['srcn eau uranium','Posez un bloc d’uranium.|Versez de l’eau autour.|Ajoutez une source de neutrons dans l’eau.'],
- plutonium:['srcn uranium','Posez une source de neutrons.|Entourez-la d’uranium et patientez.'],
+ fission:['srcn eau u235','Posez un bloc d’uranium 235.|Versez de l’eau autour.|Ajoutez une source de neutrons dans l’eau.'],
+ plutonium:['srcn uranium','Posez une source de neutrons.|Entourez-la d’uranium naturel et patientez.'],
  blindage:['srcg plomb','Posez une source de photons.|Entourez-la de plomb.']
 };
 const ORDER=Object.keys(AIDE);
@@ -1266,7 +1318,7 @@ function showGoal(key){
   }
   box.replaceChildren(ol,row);journal();
 }
-// Défi du jour : un par date, à tour de rôle dans la liste (ajouter les prochains à la suite)
+// Défi de la semaine : un par semaine (du lundi au dimanche), à tour de rôle dans la liste (ajouter les prochains à la suite)
 const DAILY=[{
   title:'Propane et butane',hint:'',
   card:{title:'Méthane, propane, butane',text:[
@@ -1279,10 +1331,12 @@ const DAILY=[{
   steps:'Partez de ce monde vide et fabriquez du propane et du butane à partir du méthane.|Indice 1 : le méthane est plus léger que l’air, il monte. Prévoyez de quoi le retenir.|Indice 2 : une décharge électrique peut souder de petites molécules en chaînes plus longues.|Indice 3 : il faut beaucoup de méthane, voyez grand.|Indice 4 : le propane et le butane sont lourds et tombent. Placez le fil près du fond.'
 }];
 let day=null,dayKey='',dayWon=false,dayDone={};
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
-function dayChallenge(){const d=new Date(),n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,28))/864e5);return DAILY[(n%DAILY.length+DAILY.length)%DAILY.length];}
+// identifiant de la semaine : la date du lundi, à l'heure de Bruxelles (la même que dans la base)
+const week=()=>{const d=new Date(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels'}).format(new Date())+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);};
+function dayChallenge(){const n=Math.round((Date.parse(week())-Date.UTC(2026,11,28))/6048e5);return DAILY[(n%DAILY.length+DAILY.length)%DAILY.length];}
 function startDay(){
-  ranked=false;rankTime=0;day=dayChallenge();dayKey=today();if(playedKey!==dayKey){playedKey=dayKey;dayPlayed=0;}dayWon=false;dayDone={};
+  ranked=false;rankTime=0;day=dayChallenge();dayKey=week();if(playedKey!==dayKey){playedKey=dayKey;dayPlayed=0;}dayWon=false;dayDone={};
   // le bandeau prend sa taille définitive avant de construire la scène
   dayTitle();$('ohint').textContent=Object.keys(day.goals).map(k=>E[ID[k]].name+' 0/'+day.goals[k]).join(' · ');
   fit();clearAll();
@@ -1294,12 +1348,12 @@ function startDay(){
 }
 function dayProgress(){
   if(mode!=='day'||!day)return;
-  const keys=Object.keys(day.goals),n=keys.map(k=>{let c=0;for(const v of G.t)if(v===ID[k]||v===ID[k+'liq'])c++;return c;});
+  const keys=Object.keys(day.goals),n=keys.map(k=>{let c=0;for(const v of G.t)if(v===ID[k]||v===ID[k+'liq']||v===ID[k+'sol'])c++;return c;});
   keys.forEach((k,i)=>{if(n[i]>=day.goals[k])dayDone[k]=1;}); // un gaz obtenu reste validé
   if(keys.every(k=>dayDone[k])&&!dayWon){dayWon=true;store('sb-day',dayKey);
     if(ranked){rankTime=Math.max(1,Math.floor((Date.now()-rankStart)/1000));store('sb-time',{d:dayKey,t:rankTime});dayTitle();say('Réussi en '+clock(rankTime)+' !');showBoard();}
-    else say('Défi du jour réussi !');}
-  $('ohint').textContent=dayWon?'Réussi ! À demain.':keys.map((k,i)=>E[ID[k]].name+' '+(dayDone[k]?'✓':n[i]+'/'+day.goals[k])).join(' · ');
+    else say('Défi de la semaine réussi !');}
+  $('ohint').textContent=dayWon?'Réussi ! À la semaine prochaine.':keys.map((k,i)=>E[ID[k]].name+' '+(dayDone[k]?'✓':n[i]+'/'+day.goals[k])).join(' · ');
 }
 function setMode(m){
   mode=m;const o=m==='obj',d=m==='day';
@@ -1384,11 +1438,11 @@ function showCard(){
   $('ctitle').textContent=c.title;
   $('ctext').replaceChildren(...c.text.map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));
   const note=document.createElement('p');note.style.fontWeight='600';
-  note.textContent=ranked?'Votre tentative classée est en cours.':triedToday()?'Votre tentative classée du jour est déjà utilisée : vous jouez en entraînement.':'Une seule tentative classée par jour : le chrono part quand vous fermez cette carte. Recharger la page, rejouer ou revenir à l’accueil y met fin.';
-  $('ctext').append(note);$('cclose').textContent=ranked?'Continuer':triedToday()?'S’entraîner':'Lancer ma tentative classée';
+  note.textContent=ranked?'Votre tentative classée est en cours.':triedWeek()?'Votre tentative classée de la semaine est déjà utilisée : vous jouez en entraînement.':'Une seule tentative classée par semaine : le chrono part quand vous fermez cette carte. Recharger la page, rejouer ou revenir à l’accueil y met fin.';
+  $('ctext').append(note);$('cclose').textContent=ranked?'Continuer':triedWeek()?'S’entraîner':'Lancer ma tentative classée';
   $('card').hidden=false;$('card').scrollTop=0;$('cclose').focus({preventScroll:true});
 }
-// Défi du jour : l'aide se débloque après une minute de jeu (la lecture de la carte ne compte pas).
+// Défi de la semaine : l'aide se débloque après une minute de jeu (la lecture de la carte ne compte pas).
 // « Rejouer » ne la reverrouille pas.
 let dayPlayed=0,playedKey='';
 function helpLock(){
@@ -1399,15 +1453,15 @@ setInterval(()=>{
   if(mode!=='day'||!$('home').hidden||!$('card').hidden||document.hidden)return;
   if(dayPlayed<60){dayPlayed++;helpLock();}
 },1000);
-// Classement : une seule tentative par jour. Elle part à la fermeture de la carte ;
+// Classement : une seule tentative par semaine. Elle part à la fermeture de la carte ;
 // recharger, rejouer ou revenir à l'accueil y met fin, et la suite est un entraînement.
 let ranked=false,rankStart=0,rankTime=0;
-const triedToday=()=>read('sb-try')===today();
+const triedWeek=()=>read('sb-try')===week();
 const clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 function dayTitle(){
   if(mode!=='day')return;
   const t=rankTime||Math.floor((Date.now()-rankStart)/1000);
-  $('otitle').textContent=(ranked?'Classé '+clock(t):triedToday()?'Entraînement':'Défi du jour')+' : '+day.title;
+  $('otitle').textContent=(ranked?'Classé '+clock(t):triedWeek()?'Entraînement':'Défi de la semaine')+' : '+day.title;
 }
 setInterval(()=>{if(ranked&&!rankTime&&$('home').hidden)dayTitle();},250);
 // pendant la tentative classée, quitter ou recommencer demande un second toucher
@@ -1420,20 +1474,19 @@ function sure(b,label){
 // Classement en ligne (Supabase). La clé « publishable » est faite pour être visible : les droits
 // sont limités côté base (lire, et ajouter un pseudo avec un temps).
 const SB='https://vziscuycdrfuicwcfmrb.supabase.co/rest/v1/scores',SBKEY='sb_publishable_x6KJOZ1cuavb-TY0DRDrsg_jTUiD0Un';
-const sbDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels'}).format(new Date());
 function sbFetch(query,opts={}){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
   return fetch(SB+query,{...opts,signal:c.signal,headers:{apikey:SBKEY,...opts.headers}}).finally(()=>clearTimeout(t));
 }
-// temps réussi aujourd'hui et pas encore envoyé
-const pending=()=>{const r=read('sb-time');return r&&r.d===today()&&!r.sent?r:null;};
+// temps réussi cette semaine et pas encore envoyé
+const pending=()=>{const r=read('sb-time');return r&&r.d===week()&&!r.sent?r:null;};
 async function loadBoard(){
   $('blist').replaceChildren();$('bmsg').textContent='Chargement…';
   try{
-    const r=await sbFetch('?select=pseudo,temps&jour=eq.'+sbDay()+'&order=temps.asc,cree.asc&limit=20');
+    const r=await sbFetch('?select=pseudo,temps&jour=eq.'+week()+'&order=temps.asc,cree.asc&limit=20');
     if(!r.ok)throw 0;
     const rows=await r.json(),me=read('sb-pseudo');
-    $('bmsg').textContent=rows.length?'':'Personne n’est encore classé aujourd’hui.';
+    $('bmsg').textContent=rows.length?'':'Personne n’est encore classé cette semaine.';
     $('blist').replaceChildren(...rows.map((x,i)=>{
       const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
       a.textContent=(i+1)+'. '+x.pseudo;b.textContent=clock(x.temps);if(x.pseudo===me)li.className='me';li.append(a,b);return li;}));
@@ -1454,7 +1507,7 @@ $('bform').onsubmit=async ev=>{
   try{
     const r=await sbFetch('',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},
       body:JSON.stringify({pseudo:name,temps:Math.min(36000,Math.max(5,p.t))})});
-    if(r.status===409){$('bmsg').textContent='Ce pseudo est déjà classé aujourd’hui. Choisissez-en un autre.';$('bsend').disabled=false;return;}
+    if(r.status===409){$('bmsg').textContent='Ce pseudo est déjà classé cette semaine. Choisissez-en un autre.';$('bsend').disabled=false;return;}
     if(!r.ok)throw 0;
     store('sb-pseudo',name);store('sb-time',{...p,sent:true});$('bform').hidden=true;loadBoard();
   }catch(e){$('bmsg').textContent='Envoi impossible pour le moment. Votre temps est gardé, réessayez plus tard.';$('bsend').disabled=false;}
@@ -1463,7 +1516,7 @@ $('bclose').onclick=()=>$('board').hidden=true;
 $('m-board').onclick=$('orank').onclick=showBoard;
 $('ocard').onclick=showCard;$('cclose').onclick=()=>{
   $('card').hidden=true;
-  if(!triedToday()){store('sb-try',today());ranked=true;rankStart=Date.now();rankTime=0;dayTitle();}
+  if(!triedWeek()){store('sb-try',week());ranked=true;rankStart=Date.now();rankTime=0;dayTitle();}
 };
 $('m-day').onclick=()=>{begin(startDay,'day');showCard();};
 $('m-about').onclick=()=>view('about');
@@ -1491,6 +1544,9 @@ addEventListener('keydown',ev=>{
   if(ev.key==='z'){undo();}
 });
 $('menu').onclick=()=>{$('menu').textContent=$('app').classList.toggle('full')?'Menu':'Agrandir';};
+// téléphone : le petit bouton ne laisse que le jeu et les matières
+function compact(on){$('app').classList.toggle('compact',on);$('mini').setAttribute('aria-pressed',on);$('mini').setAttribute('aria-label',on?'Réafficher les boutons':'Agrandir le jeu');}
+$('mini').onclick=()=>{panel(false);compact(!$('app').classList.contains('compact'));};
 new ResizeObserver(fit).observe($('wrap'));
 
 let frames=0,since=performance.now(),slow=0;
