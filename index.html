@@ -24,7 +24,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,M
 #home button.mode{display:block;padding:14px;margin:8px 0;text-align:center}.mode b{display:block;font-size:17px}.mode small{color:var(--mute)}
 .about{text-align:left}.about p{margin:8px 0}.about ol{margin:4px 0;padding-left:22px}
 #obj{display:flex;align-items:center;gap:6px;border:2px solid var(--acc);background:var(--panel);padding:6px 8px}#obj[hidden]{display:none}
-#obj>div{flex:1;min-width:0}#otitle{display:block}#ohint{color:var(--mute);font-size:12px}#obj button{flex:none}
+#obj>div{flex:1;min-width:0}
+#obar{display:flex;gap:1px;height:8px;margin:4px 0}#obar[hidden]{display:none}#obar i{flex:1;background:#8884}#obar i.ok{background:var(--acc)}
+#fete{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+#fete b{position:absolute;left:50%;top:35%;transform:translate(-50%,-50%);width:max-content;max-width:85%;text-align:center;font-size:22px;color:#fff;background:#000d;border:3px solid #ffd23f;padding:8px 14px;animation:fete-nom 1.8s steps(18) forwards}
+#fete i{position:absolute;left:50%;top:35%;width:8px;height:8px;animation:fete-pixel 1.2s steps(14) forwards}
+@keyframes fete-nom{0%{transform:translate(-50%,-50%) scale(.3)}15%{transform:translate(-50%,-50%) scale(1.1)}25%,85%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes fete-pixel{80%{opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
+@media (prefers-reduced-motion:reduce){#fete i{display:none}#fete b{animation-timing-function:step-end}}#otitle{display:block}#ohint{color:var(--mute);font-size:12px}#obj button{flex:none}
 #ofloat{position:relative;height:0;margin-top:-6px;z-index:3}
 #osteps{position:absolute;top:8px;left:8px;right:8px;background:var(--panel);border:2px solid var(--acc);padding:10px;max-height:50vh;overflow:auto}
 #osteps ol{margin:0 0 8px;padding-left:20px}#osteps .mats{display:flex;flex-wrap:wrap;gap:6px}#osteps .mats button canvas{width:28px;height:28px;image-rendering:pixelated;background:#14151b}
@@ -89,7 +96,7 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
 #ohelp:disabled{opacity:.5;cursor:default}
 #board{position:fixed;inset:0;z-index:11;overflow:auto;background:#0b0c10c4;display:flex;padding:14px}
 #board .box{margin:auto;width:min(420px,100%);background:var(--panel);border:2px solid var(--acc);padding:18px}
-#board h2{margin:0 0 10px;font-size:16px;color:var(--acc)}#board p{margin:0 0 8px}
+.couronne{display:inline-block;vertical-align:-1px}#board h2{margin:0 0 10px;font-size:16px;color:var(--acc)}#board p{margin:0 0 8px}
 #pseudo{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);padding:8px;width:100%;margin:4px 0;font-size:16px}
 #bsend,#bclose{width:100%;justify-content:center;border-color:var(--acc);margin-top:6px}#bsend:disabled{opacity:.5}
 #blist{margin:8px 0;padding:0;list-style:none}#blist li{display:flex;justify-content:space-between;gap:10px;padding:4px 6px;border-bottom:1px solid var(--line)}#blist li.me{font-weight:700;color:var(--acc)}
@@ -135,10 +142,11 @@ button.ic[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px 
 </div>
 <div id="app">
  <div id="stage">
-  <div id="obj" hidden><div><b id="otitle"></b><span id="ohint"></span></div><button id="ocard">Carte</button><button id="orank">Classement</button><button id="ohelp" aria-expanded="false">Aide</button><button id="oskip">Passer</button></div>
+  <div id="obj" hidden><div><b id="otitle"></b><span id="obar" role="img" hidden></span><span id="ohint"></span></div><button id="ocard">Carte</button><button id="orank">Classement</button><button id="ohelp" aria-expanded="false">Aide</button><button id="oskip">Passer</button></div>
   <div id="ofloat"><div id="osteps" hidden></div></div>
   <div id="wrap"><canvas id="c" aria-label="Zone de jeu"></canvas></div>
   <div id="toast" role="status"></div>
+  <div id="fete" role="status"></div>
   <button id="mini" aria-label="Agrandir le jeu" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button>
   <div id="hud"><span id="count"></span><span id="fps"></span><span id="probe"></span><button id="hand" data-tool="pan">Déplacer</button><button id="menu">Agrandir</button><button id="back">Accueil</button></div>
  </div>
@@ -288,6 +296,8 @@ for(const [key,,name,color,type,dens,lam,C,t] of DERIVED){def(key,name,color,typ
 def('u235','Uranium 235','#c4ee3a','S',19050,.1,{});
 def('u235liq','U 235 fondu','#eaff9a','L',17300,.1,{t:1300,hidden:1});
 for(const k of ['u235','u235liq']){const o=E[ID[k==='u235'?'uranium':'uraniumliq']];Object.assign(E[ID[k]],{lam:o.lam,C:o.C});}
+def('turbine','Turbine à vapeur','#7d93a8','S',4000,.1,{});
+Object.assign(E[ID.turbine],{lam:40,C:3.5});
 // matière -> [[température, devient, en chauffant ?, chaleur latente]]
 const PH={};
 function change(cold,T,hot,lat=30){(PH[cold]||=[]).push([T,hot,true,lat]);(PH[hot]||=[]).push([T,cold,false,lat]);}
@@ -340,6 +350,7 @@ function set(i,key,temp){
 }
 function swap(a,b){
   for(const A of [G.t,G.T,G.v,G.life,G.c,G.L,G.b]){const x=A[a];A[a]=A[b];A[b]=x;}
+  if(born.length){const x=born[a];born[a]=born[b];born[b]=x;} // l’impulsion suit la matière
   G.m[a]=G.m[b]=G.frame;
 }
 const around=i=>{const w=G.w,x=i%w,r=[];if(x>0)r.push(i-1);if(x<w-1)r.push(i+1);if(i>=w)r.push(i-w);if(i<G.t.length-w)r.push(i+w);return r;};
@@ -387,7 +398,7 @@ function emit(x,y,type,slow){
   G.parts.push({x:x+.5,y:y+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,type,slow:!!slow,life:type==='n'?110:70});
 }
 function fission(i){
-  const x=i%G.w,y=i/G.w|0;find('fission');
+  const x=i%G.w,y=i/G.w|0;G.lastFission=G.frame;find('fission');
   const k=G.t[i];G.T[i]=Math.min(3000,G.T[i]+(k===ID.u235||k===ID.u235liq?250:55)); // l'235 chauffe nettement plus
   for(let n=Math.random()<.5?3:2;n>0;n--)emit(x,y,'n'); // 2 à 3 neutrons rapides
   if(Math.random()<.5)emit(x,y,'g');
@@ -490,6 +501,17 @@ function machine(i,k){
     const b=d===0?i+G.w:back;
     if(b<0||b>=G.t.length||(G.t[b]!==ID.tige&&!isPiston(G.t[b])))set(i,'vide',20);
     return true;}
+  case 'turbine':{ // la vapeur qui la traverse de bas en haut la fait tourner
+    if(G.life[i])G.life[i]--;
+    // l'eau condensée sur la turbine s'égoutte vers la chaudière
+    const up=i-G.w;if(up>=0&&G.t[up]===ID.eau){let d=i+G.w;while(d<G.t.length&&G.t[d]===ID.turbine)d+=G.w;if(d<G.t.length&&G.t[d]===0)swap(up,d);}
+    const src=i+G.w;if(src>=G.t.length||G.t[src]!==ID.vapeur||Math.random()>.35)return true;
+    let j=i-G.w;while(j>=0&&G.t[j]===ID.turbine)j-=G.w;
+    if(j<0||(G.t[j]!==0&&G.t[j]!==ID.eau))return true; // sans sortie, pas de flux, pas de rotation
+    // l'eau condensée au-dessus redescend au passage
+    swap(src,j);G.T[j]-=6; // la vapeur cède de l'énergie
+    spin(i); // chaque molécule donne une petite impulsion
+    return true;}
   case 'pompe':{
     if(Math.random()>.5)return true;
     const src=[i+G.w,i-1,i+1].find(j=>j>=0&&j<G.t.length&&Math.abs(j%G.w-i%G.w)<2&&E[G.t[j]].type==='L');
@@ -524,7 +546,8 @@ function react(i){
   case 'srcn':if(r<.03)emit(i%G.w,i/G.w|0,'n');break;
   case 'srcp':if(r<.03)emit(i%G.w,i/G.w|0,'p');break;
   case 'srcg':if(r<.03)emit(i%G.w,i/G.w|0,'g');break;
-  case 'uranium':case 'uraniumliq':case 'u235':case 'u235liq':if(r<.00004)emit(i%G.w,i/G.w|0,'n');break;
+  case 'uranium':case 'uraniumliq':case 'u235':case 'u235liq':if(k==='u235liq'&&G.frame-G.lastFission<120)find('coeur');
+    if(r<.00004)emit(i%G.w,i/G.w|0,'n');break;
   case 'plutonium':case 'puliq':if(r<.0004)emit(i%G.w,i/G.w|0,r<.0002?'n':'g');break;
   case 'dechets':if(r<.002){emit(i%G.w,i/G.w|0,'g');G.T[i]+=4;}break; // chaleur résiduelle
   case 'poudre':case 'explosif':
@@ -692,24 +715,35 @@ function light_up(j){
   const {t,life}=G;if(life[j]===25)return;life[j]=25;
   for(const st=[j];st.length;)for(const k of around(st.pop()))if(t[k]===ID.ampoule&&life[k]!==25){life[k]=25;st.push(k);}
 }
+// toute la turbine d'un seul tenant prend de l'élan, puis ralentit sans vapeur
+function spin(j){
+  const {t,life}=G,n=Math.min(60,life[j]+4);life[j]=n;
+  if(n>=20){find('turbine');if(G.frame-G.lastFission<300)find('centrale');}
+  for(const st=[j];st.length;)for(const k of around(st.pop()))if(t[k]===ID.turbine&&life[k]!==n){life[k]=n;st.push(k);}
+}
 // Décharge électrique dans du méthane : les chaînes s'allongent (2 CH4 → C2H6 + H2, puis C3H8, C4H10). Très simplifié.
 function couple(j){
   const {t,T}=G;if(Math.random()>=(t[j]===ID.c3h8?.07:.1))return;
   const k=around(j).find(n=>t[n]===ID.ch4);if(k===undefined)return;
   set(j,t[j]===ID.ch4?'c2h6':t[j]===ID.c2h6?'c3h8':'c4h10',T[j]);set(k,'h2',T[k]);
 }
+// born : image à laquelle la source a émis l'impulsion. Sans source, elle s'éteint au bout de 5 s,
+// même si elle tourne dans une boucle de fil.
+let born=new Int32Array(0);
 // Courant : 3 = front d'onde, 2 et 1 = repos (empêche le retour en arrière)
 function elec(){
+  if(born.length!==G.t.length)born=new Int32Array(G.t.length).fill(G.frame);
   const {t,c,T,life}=G,heads=[],src=G.frame%10===0,P=ID.pile;
   for(let i=0;i<t.length;i++){
     if(c[i]){if(c[i]===3)heads.push(i);c[i]--;}
-    else if(src&&t[i]===P)heads.push(i);
+    else if(src&&(t[i]===P||(t[i]===ID.turbine&&life[i]>=20))){heads.push(i);born[i]=G.frame;}
   }
   for(const i of heads){
+    if(G.frame-born[i]>300)continue;
     const e=E[t[i]];
     if(e.cond&&T[i]<3000)T[i]+=e.cond;
     for(const j of around(i)){
-      if(E[t[j]].cond&&!c[j])c[j]=3;
+      if(E[t[j]].cond&&!c[j]){c[j]=3;born[j]=born[i];}
       else if(t[j]===ID.ch4||t[j]===ID.c2h6||t[j]===ID.c3h8)couple(j);
       else if(isPiston(t[j]))trigger(j);
       else if(t[j]===ID.ampoule){light_up(j);find('lumiere');}
@@ -1013,6 +1047,7 @@ const F={
  ventih:['machine (simplifiée)','—','—','—','Souffle vers le haut les gaz, les poudres légères et un peu de liquide.'],
  ventid:['machine (simplifiée)','—','—','—','Souffle vers la droite les gaz, les poudres légères et un peu de liquide.'],
  ventig:['machine (simplifiée)','—','—','—','Souffle vers la gauche les gaz, les poudres légères et un peu de liquide.'],
+ turbine:['machine (turbine + alternateur, simplifiée)','—','—','—','La vapeur qui la traverse de bas en haut la fait tourner. Avec assez de vapeur, elle envoie du courant dans les conducteurs qui la touchent.'],
  pompe:['machine (simplifiée)','—','—','—','Aspire un liquide par le bas ou les côtés et le ressort au sommet de la colonne de pompes.'],
  robinet:['machine (simplifiée)','—','—','—','Retient la première matière mobile qui le touche, puis la verse en dessous sans fin.'],
  trou:['machine (simplifiée)','—','—','—','Fait disparaître la matière mobile qui le touche.'],
@@ -1024,6 +1059,7 @@ const F={
 };
 // Carnet de découvertes : [titre, indice]
 const D={
+ turbine:['Turbine','Faites tourner une turbine avec de la vapeur.'],centrale:['Centrale nucléaire','Faites tourner une turbine grâce à la fission.'],coeur:['Cœur fondu','La fission peut faire fondre son propre combustible.'],
  vapeur:['Vaporisation','Chauffez de l’eau.'],pluie:['Condensation','Laissez la vapeur refroidir.'],glace:['Congélation','Refroidissez de l’eau.'],
  verre:['Verre','Chauffez très fort du sable, puis attendez.'],roche:['Roche volcanique','Laissez la lave refroidir.'],cendres:['Combustion','Mettez le feu à du bois.'],
  metal:['Fusion d’un métal','Certains métaux fondent avant 700 °C.'],selfondu:['Sel fondu','Le sel aussi peut fondre.'],saumure:['Dissolution','Un cristal blanc et de l’eau.'],
@@ -1082,6 +1118,7 @@ function draw(){
       if(glow)c=[c[0]+(255-c[0])*glow,c[1]+(150-c[1])*glow*.7,c[2]*(1-glow*.6)];
       if(e.key==='bois'&&G.life[i])c=[200,80+n*4,20];
       if(e.key==='ampoule'&&G.life[i])c=[255,236,130];
+      if(e.key==='turbine'){const a=(i%G.w+(i/G.w|0)+(G.life[i]?G.frame>>2:0))%4;c=a<2?[195,212,228]:[92,110,128];}
       if(G.c[i]===3)c=[190,235,255];
       if(e.key[0]==='c'&&e.key.startsWith('conv')){const d=e.key==='convd'?-1:1;if(((i%G.w+d*(G.frame>>2))%4+4)%4===0)c=[190,198,210];}
       if(e.key in FAN){const x=i%G.w,y=i/G.w|0,a=FAN[e.key]===0?y:FAN[e.key]===1?-x:x;if((((a+(G.frame>>2))%5)+5)%5===0)c=[180,230,225];}
@@ -1110,8 +1147,8 @@ function apply(x,y){
     else if(tool==='erase')set(i,'vide',20);
     else{
       const e=E[ID[cur]];
-      // un solide remplace un autre solide ; sinon on ne dessine que dans le vide
-      const over=e.type==='S'&&E[G.t[i]].type==='S'&&G.t[i]!==ID[cur];
+      // un solide remplace tout (poudre, liquide, gaz ou autre solide) ; sinon on ne dessine que dans le vide
+      const over=e.type==='S'&&G.t[i]!==ID[cur];
       if((G.t[i]!==0&&!over)||(e.type!=='S'&&r>1&&Math.random()>.35))continue;
       set(i,cur,e.t??20);
     }
@@ -1145,7 +1182,7 @@ function ui(){
 }
 const CATS={'Poudres':'sable sel rouille alu sodium calcaire chaux terre graine','Liquides':'eau huile acide soude mercure azote lave',
  'Solides':'aerogel pierre bois glace fer cuivre or plomb etain','Gaz et énergie':'feu poudre explosif h2 ch4 c2h6 c3h8 c4h10 co2 pile ampoule',
- 'Machines':'convd convg pistonh pistond pistong ventih ventid ventig pompe robinet trou chaud froid',
+ 'Machines':'convd convg pistonh pistond pistong ventih ventid ventig turbine pompe robinet trou chaud froid',
  'Nucléaire':'uranium u235 plutonium graphite bore srcn srcp srcg'};
 // Icônes en pixel art 16×16, dessinées par code : la forme dit l'état, le symbole dit l'élément
 const FONT={'5':'111100111001111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001',A:'010101111101101',B:'110101110101110',C:'111100100100111',E:'111100110100111',F:'111100110100100',G:'111100101101111',H:'101101111101101',L:'100100100100111',N:'110101101101101',O:'111101101101111',P:'111101111100100',S:'111100111001111',U:'101101101101111','2':'111001111100111'};
@@ -1210,6 +1247,7 @@ function icon(key){
   else if(key.startsWith('conv')){arrow(key==='convd'?'d':'g',' #ffd23a'.trim());x.clearRect(0,0,16,2);R(col,0,11,16,4);for(const a of [1,5,9,13])R('#111',a,12,2,2);}
   else if(key.startsWith('piston')){const d=key.slice(-1);x.save();if(d!=='h'){x.translate(8,8);x.rotate(d==='d'?Math.PI/2:-Math.PI/2);x.translate(-8,-8);}R(col,3,10,10,5);R('#d9d2c0',7,4,2,6);R('#d9d2c0',3,2,10,3);R('#00000044',3,13,10,2);x.restore();}
   else if(key.startsWith('venti')){R(col,0,0,16,16);for(const [a,b] of [[2,2],[11,2],[2,11],[11,11]])R('#b4e6e1',a,b,3,3);arrow(key.slice(-1));}
+  else if(key==='turbine'){R('#444b55',1,1,14,14);R('#14171c',2,2,12,12);R(col,7,2,2,5);R(col,9,7,5,2);R(col,7,9,2,5);R(col,2,7,5,2);R('#c3d4e4',9,3,2,3);R('#c3d4e4',10,9,3,2);R('#c3d4e4',5,10,2,3);R('#c3d4e4',3,5,3,2);R('#fff',6,6,4,4);R('#444b55',7,7,2,2);}
   else if(key==='pompe'){R(col,5,2,6,13);R('#8ab4f0',6,2,2,13);R(col,1,12,14,3);R('#fff',7,5,2,6);R('#fff',6,6,4,1);R('#fff',5,7,6,1);}
   else if(key==='robinet'){R('#c8ccd4',1,3,11,3);R('#c8ccd4',9,3,4,7);R('#c04fa0',4,0,5,2);R('#c04fa0',6,2,1,1);R('#3b7dd8',10,11,2,2);R('#3b7dd8',10,14,2,2);}
   else if(key==='trou'){shape('#8a5ac0',[[4,8],[2,12],[1,14],[1,14],[2,12],[4,8]],6);shape('#000',[[5,6],[3,10],[3,10],[5,6]],7);R('#d9b25f',5,1,2,2);R('#d9b25f',9,3,2,2);}
@@ -1262,7 +1300,7 @@ function home(show){
   if(!show)return;
   $('card').hidden=true;$('board').hidden=true;
   view('main');$('resume').hidden=!read('sb-save');
-  const done=read('sb-obj')||{};$('mn').textContent=Object.keys(D).filter(k=>done[k]).length+' / '+Object.keys(D).length+' réussies';
+  const done=read('sb-obj')||{};$('mn').textContent=ORDER.filter(k=>done[k]).length+' / '+ORDER.length+' réussies';
   $('mday').textContent=read('sb-day')===week()?'✓':'';
   $('m-sand').focus();
 }
@@ -1299,15 +1337,26 @@ const AIDE={
  blindage:['srcg plomb','Posez une source de photons.|Entourez-la de plomb.']
 };
 const ORDER=Object.keys(AIDE);
+// objectifs bonus, proposés une fois les autres réussis (ils ne comptent pas pour la couronne)
+const BONUS=['turbine','centrale','coeur'];
+Object.assign(AIDE,{
+ turbine:['chaud eau turbine','Construisez une cuve en pierre avec une plaque chauffante au fond.|Versez de l’eau.|Dessinez la turbine au-dessus de l’eau, d’un bord à l’autre.'],
+ centrale:['u235 srcn eau turbine','Dans une cuve en pierre, posez un gros bloc d’uranium 235.|Ajoutez une source de neutrons contre le bloc et recouvrez d’eau.|Dessinez la turbine au-dessus, d’un bord à l’autre.'],
+ coeur:['u235 srcn eau','Posez un très gros bloc d’uranium 235.|Ajoutez une source de neutrons au milieu et de l’eau autour.|N’utilisez pas de bore et patientez.']
+});
+const reste=()=>ORDER.some(k=>!G.found[k])?ORDER:BONUS;
 function showGoal(key){
   // on reste sur l'objectif demandé ; s'il est réussi, on avance au suivant (les objectifs passés viennent après la fin)
-  const from=Math.max(0,ORDER.indexOf(key));
-  goal=[...ORDER.slice(from),...ORDER.slice(0,from)].find(k=>!G.found[k]);
+  const pool=reste(),from=Math.max(0,pool.indexOf(key));
+  goal=[...pool.slice(from),...pool.slice(0,from)].find(k=>!G.found[k]);
   store('sb-goal',goal||'');
+  const n=ORDER.filter(k=>G.found[k]).length;
+  $('obar').setAttribute('aria-label',n+' découvertes sur '+ORDER.length);
+  $('obar').replaceChildren(...ORDER.map((k,i)=>{const e=document.createElement('i');if(i<n)e.className='ok';return e;}));
   $('osteps').hidden=true;$('ohelp').setAttribute('aria-expanded','false');
   $('ohelp').hidden=$('oskip').hidden=!goal;
-  if(!goal){$('otitle').textContent='Bravo, tout est découvert !';$('ohint').textContent='Recommencez dans l’onglet Découvertes, ou passez au bac à sable.';return;}
-  $('otitle').textContent='Objectif '+(ORDER.indexOf(goal)+1)+' / '+ORDER.length+' : '+D[goal][0];
+  if(!goal){$('otitle').textContent='Bravo, tout est découvert !';$('ohint').textContent='Couronne gagnée : elle s’affiche à côté de votre pseudo au classement.';return;}
+  $('otitle').textContent=(BONUS.includes(goal)?'Bonus '+(BONUS.indexOf(goal)+1)+' / '+BONUS.length:'Objectif '+(ORDER.indexOf(goal)+1)+' / '+ORDER.length)+' : '+D[goal][0];
   $('ohint').textContent=D[goal][1];
   const [mats,steps]=AIDE[goal],box=$('osteps'),ol=document.createElement('ol'),row=document.createElement('div');
   for(const t of steps.split('|')){const li=document.createElement('li');li.textContent=t;ol.append(li);}
@@ -1357,7 +1406,7 @@ function dayProgress(){
 }
 function setMode(m){
   mode=m;const o=m==='obj',d=m==='day';
-  $('obj').hidden=!(o||d);helpLock();$('ocard').hidden=$('orank').hidden=!d;$('board').hidden=true;$('card').hidden=true;$('oskip').textContent=d?'Rejouer':'Passer';$('ohelp').hidden=$('oskip').hidden=false;
+  $('obj').hidden=!(o||d);$('obar').hidden=!o;$('fete').replaceChildren();helpLock();$('ocard').hidden=$('orank').hidden=!d;$('board').hidden=true;$('card').hidden=true;$('oskip').textContent=d?'Rejouer':'Passer';$('ohelp').hidden=$('oskip').hidden=false;
   const locked=d?dayChallenge().locked.split(' '):[];
   for(const b of document.querySelectorAll('[data-el]'))b.hidden=locked.includes(b.dataset.el);
   if(locked.includes(cur))cur='sable';
@@ -1395,16 +1444,30 @@ for(const [name,color] of Object.entries(BGS)){
 }
 {const c=document.createElement('input');c.type='color';c.id='bgc';c.title='Autre couleur';c.setAttribute('aria-label','Autre couleur de fond');c.oninput=()=>background(c.value);$('bgs').lastElementChild.append(c);}
 function journal(){
-  const k=ORDER;$('dn').textContent=k.filter(x=>G.found[x]).length+' / '+k.length;
+  $('dn').textContent=ORDER.filter(x=>G.found[x]).length+' / '+ORDER.length;
+  const k=reste()===BONUS?[...ORDER,...BONUS]:ORDER;
   $('disc').innerHTML=k.map(x=>G.found[x]?'<li class="ok">✓ '+D[x][0]+'</li>':'<li data-k="'+x+'"'+(x===goal?' class="now"':'')+'>? '+D[x][1]+'</li>').join('');
 }
-let toastT;
+let toastT,feteT;
+// découverte : le nom en grand et une gerbe de pixels, sans toucher à la simulation
+function fete(nom){
+  const box=$('fete'),t=document.createElement('b');t.textContent='★ '+nom+' ★';
+  box.replaceChildren(t);
+  for(let n=0;n<36;n++){
+    const p=document.createElement('i'),a=n/36*6.283,v=70+Math.random()*110;
+    p.style.background=['#ffd23f','#ff5d5d','#4fd1ff','#7ee06a','#d08cff'][n%5];
+    p.style.setProperty('--x',Math.round(Math.cos(a)*v)+'px');p.style.setProperty('--y',Math.round(Math.sin(a)*v+40)+'px');
+    box.append(p);
+  }
+  clearTimeout(feteT);feteT=setTimeout(()=>box.replaceChildren(),1900);
+}
 function news(){
   if(!G.news.length)return;
   if(mode!=='obj'){G.news.length=0;return;}
-  $('toast').textContent='Réussi : '+G.news.map(k=>D[k][0]).join(', ');G.news.length=0;
+  const noms=G.news.map(k=>D[k][0]).join(', ');$('toast').textContent='';G.news.length=0;fete(noms);
   clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',3500);
   store('sb-obj',G.found);
+  if(!read('sb-maitre')&&maitre())fete('Maître chimiste ! Couronne gagnée');
   if(goal&&G.found[goal])showGoal(goal);
   journal();
 }
@@ -1478,18 +1541,25 @@ function sbFetch(query,opts={}){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
   return fetch(SB+query,{...opts,signal:c.signal,headers:{apikey:SBKEY,...opts.headers}}).finally(()=>clearTimeout(t));
 }
+// couronne : gagnée une fois pour toutes en réussissant les découvertes
+const maitre=()=>{if(read('sb-maitre'))return true;const f=read('sb-obj')||{};if(!ORDER.every(k=>f[k]))return false;store('sb-maitre',true);return true;};
+function couronne(){
+  const e=document.createElement('span');e.className='couronne';e.title='Maître chimiste : toutes les découvertes';e.setAttribute('role','img');e.setAttribute('aria-label',e.title);
+  e.innerHTML='<svg viewBox="0 0 11 8" width="17" height="12" shape-rendering="crispEdges"><path fill="#ffc61a" d="M0 1h1v1h1v1h1v1h1V3h1V1h1V0h1v1h1v2h1v1h1V3h1V2h1V1h1v7H0z"/><path fill="#fff3b0" d="M1 5h9v1H1z"/><path fill="#e0453a" d="M5 6h1v1H5z"/><path fill="#2f86d6" d="M2 6h1v1H2zM8 6h1v1H8z"/></svg>';
+  return e;
+}
 // temps réussi cette semaine et pas encore envoyé
 const pending=()=>{const r=read('sb-time');return r&&r.d===week()&&!r.sent?r:null;};
 async function loadBoard(){
   $('blist').replaceChildren();$('bmsg').textContent='Chargement…';
   try{
-    const r=await sbFetch('?select=pseudo,temps&jour=eq.'+week()+'&order=temps.asc,cree.asc&limit=20');
+    const r=await sbFetch('?select=*&jour=eq.'+week()+'&order=temps.asc,cree.asc&limit=20');
     if(!r.ok)throw 0;
     const rows=await r.json(),me=read('sb-pseudo');
     $('bmsg').textContent=rows.length?'':'Personne n’est encore classé cette semaine.';
     $('blist').replaceChildren(...rows.map((x,i)=>{
       const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
-      a.textContent=(i+1)+'. '+x.pseudo;b.textContent=clock(x.temps);if(x.pseudo===me)li.className='me';li.append(a,b);return li;}));
+      a.textContent=(i+1)+'. '+x.pseudo;if(x.maitre)a.append(' ',couronne());b.textContent=clock(x.temps);if(x.pseudo===me)li.className='me';li.append(a,b);return li;}));
   }catch(e){$('bmsg').textContent='Classement indisponible. Vérifiez votre connexion et réessayez.';}
 }
 function showBoard(){
@@ -1505,8 +1575,10 @@ $('bform').onsubmit=async ev=>{
   if(name.length<2){$('bmsg').textContent='Choisissez un pseudo d’au moins 2 caractères.';return;}
   $('bsend').disabled=true;$('bmsg').textContent='Envoi…';
   try{
-    const r=await sbFetch('',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({pseudo:name,temps:Math.min(36000,Math.max(5,p.t))})});
+    const score={pseudo:name,temps:Math.min(36000,Math.max(5,p.t))},post=b=>sbFetch('',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(b)});
+    let r=await post(maitre()?{...score,maitre:true}:score);
+    // si la base n'a pas encore la colonne « maitre », le temps est quand même enregistré
+    if(!r.ok&&r.status!==409&&maitre())r=await post(score);
     if(r.status===409){$('bmsg').textContent='Ce pseudo est déjà classé cette semaine. Choisissez-en un autre.';$('bsend').disabled=false;return;}
     if(!r.ok)throw 0;
     store('sb-pseudo',name);store('sb-time',{...p,sent:true});$('bform').hidden=true;loadBoard();
@@ -1522,7 +1594,7 @@ $('m-day').onclick=()=>{begin(startDay,'day');showCard();};
 $('m-about').onclick=()=>view('about');
 document.querySelectorAll('.ret').forEach(b=>b.onclick=()=>view('main'));
 $('ohelp').onclick=()=>{$('osteps').hidden=!$('osteps').hidden;$('ohelp').setAttribute('aria-expanded',!$('osteps').hidden);};
-$('oskip').onclick=()=>{if(mode==='day'){if(!sure($('oskip'),'Abandonner ?'))return;keep();startDay();return;}const left=ORDER.filter(k=>!G.found[k]);showGoal(left[(left.indexOf(goal)+1)%left.length]);};
+$('oskip').onclick=()=>{if(mode==='day'){if(!sure($('oskip'),'Abandonner ?'))return;keep();startDay();return;}const left=reste().filter(k=>!G.found[k]);showGoal(left[(left.indexOf(goal)+1)%left.length]);};
 $('disc').onclick=ev=>{const li=ev.target.closest('li[data-k]');if(li)showGoal(li.dataset.k);};
 $('oreset').onclick=()=>{
   const b=$('oreset');
